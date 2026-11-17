@@ -8,10 +8,51 @@ from flask import Blueprint, current_app, jsonify, request
 from ..audit import log_action
 from ..db import db
 from ..models import Node
-from ..services import extensions_for_node, freshness_map, human_age, node_status
+from ..services import freshness_map, human_age, node_status
 
 logger = logging.getLogger(__name__)
 bp = Blueprint('nodes', __name__, url_prefix='/nodes')
+
+
+def _extensions_count_by_node():
+    """Число расширений в последней сессии каждой ноды.
+
+    Двумя запросами вместо двух на каждую ноду: раньше список из 19 баз
+    тянул 19 отдельных выборок со всеми расширениями.
+    """
+    from sqlalchemy import func
+
+    from ..models import Extension1C, UploadSession
+
+    latest = {}
+
+    sessions = (
+        UploadSession.query
+        .order_by(
+            UploadSession.session_date.desc(),
+            UploadSession.created_at.desc(),
+            UploadSession.id.desc(),
+        )
+        .all()
+    )
+
+    for session in sessions:
+        latest.setdefault(session.node_id, session.id)
+
+    if not latest:
+        return {}
+
+    counts = (
+        db.session.query(Extension1C.session_id, func.count(Extension1C.id))
+        .filter(Extension1C.session_id.in_(list(latest.values())))
+        .group_by(Extension1C.session_id)
+        .all()
+    )
+
+    by_session = {session_id: count for session_id, count in counts}
+
+    return {node_id: by_session.get(session_id, 0)
+            for node_id, session_id in latest.items()}
 
 
 @bp.get('')
@@ -19,6 +60,7 @@ def list_nodes():
     nodes = Node.query.order_by(Node.name).all()
 
     uploads = freshness_map()
+    extensions = _extensions_count_by_node()
     now = datetime.utcnow()
     fresh_hours = current_app.config.get('FRESH_HOURS', 36)
     stale_days = current_app.config.get('STALE_DAYS', 7)
@@ -32,7 +74,7 @@ def list_nodes():
         item['age'] = human_age(hours)
         item['freshness'] = node_status(hours, fresh_hours, stale_days)
         # сколько расширений в последней выгрузке ноды
-        item['extensions'] = len(extensions_for_node(node.id))
+        item['extensions'] = extensions.get(node.id, 0)
         result.append(item)
     return jsonify(result)
 

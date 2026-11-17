@@ -30,11 +30,25 @@ def _latest_rows(query):
     return sorted(latest.values(), key=lambda item: (item.node.name, item.name))
 
 
+DEFAULT_LIMIT = 200
+MAX_LIMIT = 1000
+
+
 @api.get('/templates')
 def list_templates():
+    """Список шаблонов с постраничной выдачей.
+
+    Раньше отдавался весь список: почти тысяча записей и больше мегабайта
+    на каждый запрос. Теперь limit/offset, а общее число — в заголовке
+    X-Total-Count.
+    """
     node_id = request.args.get('node_id', type=int)
     name = (request.args.get('name') or '').strip()
     want_history = request.args.get('history') == '1'
+
+    limit = request.args.get('limit', type=int) or DEFAULT_LIMIT
+    limit = max(1, min(limit, MAX_LIMIT))
+    offset = max(0, request.args.get('offset', type=int) or 0)
 
     query = TemplateFile.query
 
@@ -48,7 +62,15 @@ def list_templates():
     else:
         rows = _latest_rows(query)
 
-    return jsonify([row.to_dict() for row in rows])
+    total = len(rows)
+    page = rows[offset:offset + limit]
+
+    response = jsonify([row.to_dict() for row in page])
+    response.headers['X-Total-Count'] = str(total)
+    response.headers['X-Limit'] = str(limit)
+    response.headers['X-Offset'] = str(offset)
+
+    return response
 
 
 @api.get('/templates/<int:file_id>/history')
