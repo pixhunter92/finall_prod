@@ -3,6 +3,9 @@
 {% block content %}
 <div class="section-head">
   <h1>ШМД</h1>
+  {% if current_role == 'admin' %}
+  <a class="node-link" href="{{ url_for('views.nodes_page') }}">Ноды</a>
+  {% endif %}
   <a class="back" href="{{ url_for('views.portal') }}">← На главную</a>
 </div>
 

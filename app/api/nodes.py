@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 """Ноды — информационные базы, с которых приходят шаблоны."""
-from flask import jsonify, request, abort
+import shutil
+
+from flask import current_app, jsonify, request, abort
 
 from ..db import db
 from ..models import Node, TemplateFile
+from ..storage import full_path, slug, storage_dir
 from . import api
 
 
@@ -45,12 +48,40 @@ def create_node():
 
 @api.delete('/nodes/<int:node_id>')
 def delete_node(node_id):
+    """Удаляет ноду вместе с её шаблонами.
+
+    Файлы на диске тоже удаляются: иначе после удаления ноды в хранилище
+    остаются мегабайты мусора, до которых уже нет ссылок.
+    """
     node = db.session.get(Node, node_id)
     if node is None:
         abort(404)
 
+    rows = TemplateFile.query.filter_by(node_id=node.id).all()
+    files_removed = 0
+
+    for row in rows:
+        if not row.rel_path:
+            continue
+        try:
+            path = full_path(row.rel_path)
+            if path.exists():
+                path.unlink()
+                files_removed += 1
+        except OSError:
+            current_app.logger.warning('Не удалось удалить файл %s', row.rel_path)
+
+    # каталог ноды целиком: внутри только даты загрузок этой ноды
+    try:
+        shutil.rmtree(storage_dir() / slug(node.name), ignore_errors=True)
+    except OSError:
+        pass
+
+    name = node.name
     TemplateFile.query.filter_by(node_id=node.id).delete()
     db.session.delete(node)
     db.session.commit()
 
-    return jsonify({'deleted': node_id})
+    current_app.logger.info('Удалена нода %s: файлов %s', name, files_removed)
+
+    return jsonify({'deleted': node_id, 'name': name, 'files_removed': files_removed})

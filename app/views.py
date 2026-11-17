@@ -5,7 +5,7 @@ from flask import (Blueprint, current_app, jsonify, redirect, render_template,
 
 from .auth import _check_credentials
 from .config import Config
-from .models import Node
+from .models import Node, TemplateFile
 from . import APP_STARTED
 
 views = Blueprint('views', __name__)
@@ -129,6 +129,31 @@ def patches_section():
         patches_url=current_app.config.get('PATCHES_URL'),
         ui_url=current_app.config.get('PATCHES_UI_URL'),
     )
+
+
+@views.get('/nodes')
+def nodes_page():
+    from .auth import current_user_role
+
+    nodes = Node.query.order_by(Node.name).all()
+    rows = []
+
+    for node in nodes:
+        total = TemplateFile.query.filter_by(node_id=node.id).count()
+        archived = TemplateFile.query.filter_by(node_id=node.id, archived=True).count()
+        last = (TemplateFile.query
+                .filter_by(node_id=node.id)
+                .order_by(TemplateFile.uploaded_at.desc())
+                .first())
+        rows.append({
+            'id': node.id,
+            'name': node.name,
+            'total': total,
+            'archived': archived,
+            'last': last.uploaded_at.strftime('%d.%m.%Y %H:%M') if last and last.uploaded_at else '—',
+        })
+
+    return render_template('nodes.html', nodes=rows, can_delete=current_user_role() == 'admin')
 
 
 @views.route('/login', methods=['GET', 'POST'])

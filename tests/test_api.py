@@ -143,3 +143,40 @@ def test_download_requires_auth_and_returns_file(admin, app, sample_file):
     response = admin.get(f'/api/templates/{file_id}/file')
     assert response.status_code == 200
     assert response.data == b'EPF-BINARY-DATA'
+
+
+def test_delete_node_removes_files(admin, app, sample_file):
+    payload, filename = sample_file()
+
+    admin.post('/api/templates', data={
+        'node': 'Временная',
+        'meta': json.dumps([{'filename': filename, 'name': 'Осмотр'}]),
+        'files': [(payload, filename)],
+    }, content_type='multipart/form-data')
+
+    with admin.application.app_context():
+        from app.models import Node, TemplateFile
+        from app.storage import full_path
+
+        node = Node.query.filter_by(name='Временная').first()
+        row = TemplateFile.query.first()
+        path = full_path(row.rel_path)
+        assert path.exists()
+        node_id = node.id
+
+    response = admin.delete(f'/api/nodes/{node_id}')
+    assert response.status_code == 200
+    assert response.get_json()['files_removed'] == 1
+    assert not path.exists()
+
+    with admin.application.app_context():
+        from app.models import Node, TemplateFile
+        assert Node.query.count() == 0
+        assert TemplateFile.query.count() == 0
+
+
+def test_nodes_page_requires_admin_to_show_buttons(app, admin):
+    anonymous = app.test_client()
+    assert 'Удалить' not in anonymous.get('/nodes').get_data(as_text=True)
+
+    assert 'Удалить' in admin.get('/nodes').get_data(as_text=True)

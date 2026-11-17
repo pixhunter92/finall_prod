@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-head">
+  <h1>Ноды</h1>
+  <a class="back" href="{{ url_for('views.templates_page') }}">← К шаблонам</a>
+</div>
+
+<p class="hint">Удаление ноды убирает и её шаблоны: записи из базы и файлы с диска.
+Действие необратимо.</p>
+
+<table class="grid">
+  <thead>
+    <tr>
+      <th>Нода</th>
+      <th class="num">Шаблонов</th>
+      <th class="num">В архиве</th>
+      <th>Последняя загрузка</th>
+      {% if can_delete %}<th></th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for node in nodes %}
+    <tr data-id="{{ node.id }}" data-name="{{ node.name }}">
+      <td>{{ node.name }}</td>
+      <td class="num">{{ node.total }}</td>
+      <td class="num">{{ node.archived }}</td>
+      <td>{{ node.last }}</td>
+      {% if can_delete %}
+      <td class="num">
+        <button type="button" class="danger-btn delete-node">Удалить</button>
+      </td>
+      {% endif %}
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="empty">Нод пока нет</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p id="result" class="hint"></p>
+
+{% if can_delete %}
+<script>
+document.querySelectorAll('.delete-node').forEach((button) => {
+  button.addEventListener('click', async () => {
+    const row = button.closest('tr');
+    const name = row.dataset.name;
+    const total = row.querySelector('td.num').textContent.trim();
+
+    const typed = prompt(
+      `Удалить ноду «${name}» вместе с ${total} шаблонами?\n\n` +
+      'Файлы будут удалены с диска без возможности восстановления.\n' +
+      'Чтобы подтвердить, введите имя ноды:'
+    );
+
+    if (typed === null) return;
+    if (typed.trim() !== name) {
+      document.getElementById('result').textContent = 'Имя не совпало — ничего не удалено.';
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Удаляем…';
+
+    try {
+      const response = await fetch(`/api/nodes/${row.dataset.id}`, { method: 'DELETE' });
+      const body = await response.json();
+
+      if (!response.ok) throw new Error(body.error || response.statusText);
+
+      document.getElementById('result').textContent =
+        `Нода «${body.name}» удалена, файлов удалено: ${body.files_removed}.`;
+      row.remove();
+    } catch (error) {
+      document.getElementById('result').textContent = `Ошибка: ${error.message}`;
+      button.disabled = false;
+      button.textContent = 'Удалить';
+    }
+  });
+});
+</script>
+{% endif %}
+{% endblock %}

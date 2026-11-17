@@ -242,3 +242,26 @@ a.dl { font-size: 16px; }
 .node-group[open] > summary::before { transform: rotate(90deg); }
 .node-group > summary:hover { color: var(--accent); }
 .node-group .count { background: #22303f; }
+
+.node-link {
+  margin-left: auto;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.node-link:hover { color: var(--text); border-color: var(--accent); }
+.section-head .node-link + .back { margin-left: 12px; }
+
+.danger-btn {
+  background: #3a2224;
+  color: #e5534b;
+  border: 1px solid #5a2f2f;
+  padding: 4px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.danger-btn:hover { background: #4a282b; }
+.danger-btn:disabled { opacity: .6; cursor: default; }
