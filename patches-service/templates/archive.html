@@ -81,11 +81,7 @@
                                                 · {{ f.size_human }}
                                                 {% if f.node_name %}· нода {{ f.node_name }}{% endif %}
                                                 <br>
-                                                {% if is_authenticated %}
                                                 <a href="/api/patches/{{ f.id }}/download" class="small">скачать</a>
-                                            {% else %}
-                                                <span class="muted">войдите, чтобы скачать</span>
-                                            {% endif %}
                                             </div>
                                         {% endfor %}
                                         </div>

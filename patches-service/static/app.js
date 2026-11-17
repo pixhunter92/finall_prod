@@ -491,9 +491,8 @@
                      '<th>Версия</th><th>Файл</th><th>Размер</th><th>Загружен</th>' +
                      '<th>Комментарий</th><th></th></tr></thead><tbody>';
                 files.forEach(file => {
-                    const download = isAuthenticated
-                        ? `<a class="btn btn-sm btn-outline-primary" href="/api/patches/${file.id}/download" title="Скачать"><i class="bi bi-download"></i></a>`
-                        : '';
+                    // скачивание открыто всем, поэтому кнопка есть всегда
+                    const download = `<a class="btn btn-sm btn-outline-primary" href="/api/patches/${file.id}/download" title="Скачать"><i class="bi bi-download"></i></a>`;
                     h += `<tr><td class="mono">${esc(file.version) || '—'}</td>` +
                          `<td>${esc(file.original_name)}</td>` +
                          `<td class="text-nowrap">${esc(file.size_human)}</td>` +
