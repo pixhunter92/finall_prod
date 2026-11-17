@@ -78,7 +78,6 @@ class TemplateFile(db.Model):
             'size_bytes': self.size_bytes or 0,
             'size_human': human_size(self.size_bytes),
             'sha256': self.sha256 or '',
-            'rel_path': self.rel_path or '',
             'uploaded_on': self.uploaded_on.isoformat() if self.uploaded_on else '',
             'uploaded_at': self.uploaded_at.strftime('%d.%m.%Y %H:%M') if self.uploaded_at else '',
             'uploaded_by': self.uploaded_by or '',

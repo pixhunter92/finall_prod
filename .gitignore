@@ -1,16 +1,9 @@
-# python
 .venv/
 __pycache__/
 *.pyc
-.pytest_cache/
-
-# данные
 instance/
 *.db
-
-# сборка расширения
-extension/.build/
-extension/dist/
-
+.pytest_cache/
 .DS_Store
-.env
+1c/dist/
+1c/.build/

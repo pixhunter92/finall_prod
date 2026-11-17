@@ -48,7 +48,6 @@ def _too_many():
 @bp.get('/login')
 def login_form():
     if session.get('user'):
-        pass  # уже вошли — форма не нужна
         return redirect('/')
     return _render()
 
