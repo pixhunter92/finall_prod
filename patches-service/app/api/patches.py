@@ -190,9 +190,8 @@ def missing_files():
 
 
 @bp.post('/download-zip')
-@authenticated_required
 def download_zip():
-    """Скачивание файлов нескольких расширений одним архивом."""
+    """Скачивание файлов нескольких расширений одним архивом — без входа."""
     from datetime import datetime
 
     data = request.get_json(silent=True) or {}
@@ -224,8 +223,9 @@ def download_zip():
 
 
 @bp.get('/<int:patch_id>/download')
-@authenticated_required
 def download_patch(patch_id):
+    """Скачивание файла расширения — доступно без входа."""
+
     record = db.session.get(PatchFile, patch_id)
     if not record:
         return jsonify({'error': 'Файл не найден', 'code': 'not_found'}), 404

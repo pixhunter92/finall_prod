@@ -35,6 +35,10 @@ WRITE_METHODS = {'POST', 'PUT', 'PATCH', 'DELETE'}
 READ_ONLY_BLUEPRINTS = {'compare'}
 PUBLIC_PATHS = {'/health', '/login', '/logout'}
 
+# POST-маршруты, которые ничего не меняют и открыты всем.
+# Скачивание пачки файлов архивом: это чтение, хотя и POST.
+PUBLIC_POST_PATHS = {'/api/patches/download-zip'}
+
 ANONYMOUS = {'username': 'anonymous', 'role': 'viewer'}
 
 
@@ -148,6 +152,10 @@ def init_auth(app):
     @app.before_request
     def require_auth():
         if request.path in PUBLIC_PATHS:
+            g.user = ANONYMOUS
+            return None
+
+        if request.method == 'POST' and request.path in PUBLIC_POST_PATHS:
             g.user = ANONYMOUS
             return None
 
