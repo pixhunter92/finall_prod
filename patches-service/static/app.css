@@ -1,0 +1,523 @@
+        :root {
+            --primary: #5b7abf;
+            --primary-dark: #4a669e;
+            --primary-soft: #e8edf7;
+            --success: #06d6a0;
+            --success-bg: #e6faf4;
+            --danger: #ef476f;
+            --danger-bg: #fde8ee;
+            --warning: #ffd166;
+            --warning-bg: #fff8e6;
+            --gray-bg: #f0f4f9;
+            --gray-card: #f8fafc;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+        }
+        html, body { background: var(--gray-bg); margin: 0; height: 100%; overflow: hidden; }
+        .card { border-radius: 10px; border: 1px solid var(--border); margin-bottom: 8px; box-shadow: var(--shadow); }
+        .card-header { background: var(--surface); border-bottom: 1px solid var(--border); }
+        .node-card { background: var(--surface); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; border: 1.5px solid var(--border); font-size: 0.85rem; transition: all 0.15s ease; }
+        .node-card:hover { border-color: var(--primary); background: var(--primary-soft); }
+        .node-card.active { border-color: var(--success); background: var(--success-bg); }
+        .node-card .node-name { font-weight: 600; font-size: 0.9rem; color: var(--text); }
+        .node-card .node-meta { font-size: 0.75rem; color: var(--text-muted); }
+        .badge-active { background: var(--success); color: white; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; font-weight: 500; }
+        .badge-inactive { background: var(--danger); color: white; padding: 2px 8px; border-radius: 20px; font-size: 0.7rem; font-weight: 500; }
+        .modal-header { background: var(--primary); color: white; border-radius: 11px 11px 0 0; border-bottom: none; }
+        .toast-notification { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+        .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid var(--border); border-top: 3px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .app-header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); border: none !important; }
+        .app-header h3 { font-weight: 600; }
+        
+        .compare-modal .modal-dialog { max-width: 98%; margin: 10px auto; }
+        .compare-modal .modal-content { max-height: calc(100vh - 20px); }
+        .compare-modal .modal-body { overflow-y: auto; max-height: calc(100vh - 100px); }
+        
+        .node-checkboxes-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 8px;
+            max-height: 180px;
+            overflow-y: auto;
+            padding: 10px;
+            background: var(--gray-bg);
+            border-radius: 8px;
+        }
+
+        .node-checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 5px 8px;
+            background: var(--surface);
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+
+        .node-checkbox-item input { margin-right: 6px; flex-shrink: 0; accent-color: var(--primary); }
+        .node-checkbox-item label { margin: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .node-stats-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 15px;
+            max-height: 120px;
+            overflow-y: auto;
+            padding: 10px;
+            background: var(--gray-bg);
+            border-radius: 8px;
+        }
+
+        .node-stat-badge {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+        
+        .row-stretch { flex: 1; min-height: 0; }
+        .left-col { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+        .left-col .card-nodes { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+        .left-col .card-nodes .card-body { flex: 1; overflow-y: auto; min-height: 0; background: var(--gray-card); }
+        .right-col { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+        .right-col .card-table { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+        .right-col .card-table .card-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; }
+        .right-col .card-table .table-responsive { flex: 1; overflow-y: auto !important; max-height: none !important; }
+        .page-wrap { display: flex; flex-direction: column; height: 100vh; padding: 8px; overflow: hidden; }
+
+        /* Сравнение — матрица с фиксированной шапкой */
+        .matrix-wrapper {
+            overflow-x: auto;
+            overflow: visible;
+            max-height: calc(100vh - 350px);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            position: relative;
+        }
+        .matrix-wrapper table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .matrix-table {
+            font-size: 0.75rem;
+            margin-bottom: 0;
+            white-space: nowrap;
+            min-width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .matrix-table th {
+            background: var(--primary);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            text-align: center;
+            padding: 8px 8px;
+            white-space: nowrap;
+            font-weight: 500;
+            border: 1px solid var(--primary-dark);
+        }
+
+        .matrix-table th:first-child {
+            position: sticky;
+            left: 0;
+            background: var(--primary-dark);
+            z-index: 22;
+            min-width: 180px;
+            max-width: 250px;
+        }
+
+        .matrix-table td {
+            text-align: center;
+            vertical-align: middle;
+            padding: 6px 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+
+        .matrix-table td:first-child {
+            position: sticky;
+            left: 0;
+            background: var(--surface);
+            z-index: 5;
+            font-weight: 500;
+            text-align: left;
+            min-width: 180px;
+            max-width: 250px;
+            white-space: normal;
+            word-wrap: break-word;
+            border-right: 2px solid var(--border);
+        }
+
+        .matrix-table tr:hover td { background: var(--gray-bg); }
+        .matrix-table tr:hover td:first-child { background: var(--primary-soft); }
+
+        .present-yes { color: var(--success); font-weight: bold; font-size: 1rem; }
+        .present-no { color: var(--danger); font-size: 1rem; }
+
+        .compare-tabs { border-bottom: 2px solid var(--border); margin-bottom: 15px; }
+
+        .compare-tabs .nav-link {
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 8px 8px 0 0;
+            font-size: 0.9rem;
+        }
+
+        .compare-tabs .nav-link:hover { background: var(--gray-bg); color: var(--primary); }
+        .compare-tabs .nav-link.active { background: var(--primary); color: white; }
+
+        .common-list, .unique-list { max-height: 350px; overflow-y: auto; padding: 5px; }
+
+        .common-item, .unique-item {
+            background: var(--surface);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            border-left: 4px solid;
+            font-size: 0.85rem;
+        }
+
+        .common-item { border-left-color: var(--success); background: var(--success-bg); }
+        .unique-item { border-left-color: var(--warning); background: var(--warning-bg); }
+
+        .unique-node-header {
+            background: var(--primary-soft);
+            padding: 6px 12px;
+            margin: 12px 0 8px 0;
+            border-radius: 20px;
+            font-weight: bold;
+            color: var(--primary-dark);
+            font-size: 0.9rem;
+        }
+
+        .unique-node-header:first-child { margin-top: 0; }
+
+        .filter-section { background: var(--surface); border-radius: 10px; padding: 15px; margin-bottom: 15px; }
+
+        .stats-row { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 15px; }
+
+        .stat-box {
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 15px 20px;
+            text-align: center;
+            border: 1px solid var(--border);
+            flex: 0 0 auto;
+            min-width: 150px;
+        }
+
+        .stat-box h4 { margin: 0; font-weight: bold; color: var(--text); }
+        .stat-box small { color: var(--text-muted); }
+        .table thead th { background: var(--gray-card); border-bottom: 2px solid var(--border); color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .table td { vertical-align: middle; }
+
+/* ===== Общий каркас и навигация ===== */
+:root { --nav-h: 56px; }
+
+html, body { overflow: visible; }
+body {
+    padding-top: var(--nav-h);
+    background: var(--gray-bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.page-wrap { height: calc(100vh - var(--nav-h)); }
+
+.app-nav {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    box-shadow: 0 1px 8px rgba(0, 0, 0, .15);
+    z-index: 1030;
+}
+.app-nav-inner {
+    height: 100%; max-width: 1700px; margin: 0 auto; padding: 0 16px;
+    display: flex; align-items: center; gap: 18px;
+}
+.app-brand {
+    display: flex; align-items: center; gap: 8px;
+    color: #fff; text-decoration: none; font-weight: 600; font-size: 1rem; white-space: nowrap;
+}
+.app-brand:hover { color: #fff; }
+.app-links { display: flex; gap: 4px; }
+.app-link {
+    color: rgba(255, 255, 255, .85); text-decoration: none;
+    padding: 7px 14px; border-radius: 8px; font-size: .9rem; transition: background .15s;
+}
+.app-link:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.app-link.active { background: rgba(255, 255, 255, .2); color: #fff; font-weight: 600; }
+.app-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.theme-btn {
+    background: rgba(255, 255, 255, .12); border: none; border-radius: 8px;
+    width: 34px; height: 34px; cursor: pointer; font-size: 1rem; line-height: 1;
+}
+.theme-btn:hover { background: rgba(255, 255, 255, .22); }
+.app-auth {
+    color: #fff; text-decoration: none; font-size: .88rem;
+    padding: 7px 14px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 8px; white-space: nowrap;
+}
+.app-auth:hover { background: rgba(255, 255, 255, .15); color: #fff; }
+.app-auth.is-admin { background: rgba(255, 255, 255, .2); border-color: transparent; }
+
+/* ===== Тёмная тема ===== */
+[data-theme="dark"] {
+    --gray-bg: #0f172a;
+    --gray-card: #1e293b;
+    --border: #334155;
+    --surface: #1e293b;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --primary-soft: #1e2a44;
+    --success-bg: #12312a;
+    --danger-bg: #3a1a24;
+    --warning-bg: #3a2f16;
+    --shadow: 0 1px 3px rgba(0, 0, 0, .5);
+}
+[data-theme="dark"] .card,
+[data-theme="dark"] .card-header,
+[data-theme="dark"] .node-card,
+[data-theme="dark"] .node-checkbox-item,
+[data-theme="dark"] .node-stat-badge { background: var(--gray-card); color: var(--text); }
+[data-theme="dark"] .bg-light { background-color: #172033 !important; color: var(--text); }
+[data-theme="dark"] .table { --bs-table-color: var(--text); --bs-table-bg: transparent; }
+[data-theme="dark"] .app-header { background: linear-gradient(135deg, #26365c 0%, #1b2745 100%); }
+
+/* ===== Узкие экраны ===== */
+@media (max-width: 900px) {
+    .page-wrap { height: auto; overflow: visible; }
+    .app-brand span { display: none; }
+    .app-nav-inner { gap: 10px; padding: 0 10px; }
+    .app-link { padding: 6px 10px; font-size: .82rem; }
+    .app-auth { padding: 6px 10px; font-size: .8rem; }
+    .table-responsive { max-height: 65vh; }
+}
+@media (max-width: 560px) {
+    .app-links { gap: 0; }
+    .theme-btn { width: 30px; height: 30px; }
+    .app-header h5 { font-size: 1rem; }
+}
+
+/* ===== Служебные страницы: обзор и поиск ===== */
+.page-container { max-width: 1250px; margin: 0 auto; padding: 16px; }
+.stat { text-align: center; padding: 14px 8px; }
+.stat .value { font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
+.stat .label { color: var(--text-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; }
+.muted { color: var(--text-muted); }
+.node-pill { font-size: .72rem; margin: 0 2px 2px 0; font-weight: 500; }
+.kind { font-size: .72rem; }
+.table thead th {
+    background: var(--gray-card); color: var(--text-muted);
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .05em;
+    border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2;
+}
+.search-form { display: flex; gap: 8px; }
+
+/* ===== Страница входа ===== */
+.login-body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, var(--primary) 0%, #1b2c52 100%);
+}
+.login-card { width: min(400px, 92vw); border-radius: 14px; }
+.login-card .card-body { padding: 2rem; }
+.login-icon { font-size: 2rem; }
+
+/* ===== Сортировка таблицы ===== */
+.sticky-head th { position: sticky; top: 0; background: var(--gray-card); z-index: 3; }
+th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+th.sortable:hover { color: var(--primary); }
+.sort-ind { font-size: .62rem; opacity: .85; }
+
+/* ===== Узкие экраны: убираем второстепенные колонки ===== */
+@media (max-width: 700px) {
+    .col-optional { display: none; }
+}
+
+/* ===== Выпадающее меню в топбаре ===== */
+.app-dropdown .app-link {
+    border: none; background: transparent; cursor: pointer; line-height: 1.2;
+}
+.app-dropdown .dropdown-menu { font-size: .88rem; }
+
+/* ===== Заметки ===== */
+.note-mark { color: var(--warning); cursor: pointer; font-size: .8rem; }
+.note-mark:hover { color: var(--primary); }
+
+/* ===== Главная: прокручивается страница, а не контейнер =====
+   Пока таблица рендерится целиком, держать её в фиксированной высоте
+   с внутренним скроллом ненадёжно: часть строк обрезается. Пусть растёт
+   документ, а липкими остаются только шапка таблицы и список нод. */
+.page-wrap {
+    height: auto;
+    min-height: calc(100vh - var(--nav-h));
+    overflow: visible;
+}
+.row-stretch { flex: none; }
+.left-col, .right-col { height: auto; min-height: 0; }
+.right-col .card-table,
+.right-col .card-table .card-body {
+    display: block;
+    height: auto;
+    min-height: 0;
+}
+.right-col .card-table .table-responsive {
+    overflow: visible !important;
+    max-height: none !important;
+}
+.sticky-head th { top: var(--nav-h); }
+.left-col .card-nodes {
+    position: sticky;
+    top: calc(var(--nav-h) + 8px);
+}
+.left-col .card-nodes .card-body { max-height: 60vh; overflow-y: auto; }
+
+/* Высота документа должна расти вместе с таблицей, иначе html/body
+   с height: 100% обрежут её и скролл остановится на середине. */
+html, body { height: auto; min-height: 100%; overflow: visible; }
+
+/* ===== Внутренний скролл таблицы (итоговая раскладка) =====
+   Высота идёт сверху вниз цепочкой flex: страница → строка → колонка →
+   карточка → тело → скролл-контейнер. Каждому звену нужен min-height: 0,
+   иначе flex-элемент не даёт потомку сжаться и таблица обрезается. */
+html, body { height: 100%; overflow: hidden; }
+
+.page-wrap {
+    height: calc(100vh - var(--nav-h));
+    min-height: 0;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.row-stretch {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-wrap: nowrap;
+}
+.left-col, .right-col {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+}
+.right-col .card-table {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.right-col .card-table .card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+.right-col .card-table .table-responsive {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: auto;
+}
+.sticky-head th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--gray-card);
+}
+.left-col .card-nodes {
+    position: static;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.left-col .card-nodes .card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+}
+
+/* На узких экранах внутренний скролл неудобен — отдаём прокрутку странице */
+@media (max-width: 900px) {
+    .page-wrap { height: auto; min-height: calc(100vh - var(--nav-h)); overflow: visible; }
+    .row-stretch { display: block; }
+    .right-col .card-table .table-responsive { max-height: none !important; overflow: visible !important; }
+    .left-col .card-nodes .card-body { max-height: 45vh; overflow-y: auto; }
+}
+
+/* Скрываем прокрутку окна только на главной: там высота считается
+   от вьюпорта и таблица скроллится внутри. Остальные страницы
+   (обзор, поиск, проверки, журнал, пользователи) скроллятся как обычно. */
+html, body { height: auto; min-height: 100%; overflow: visible; }
+body.app-shell { height: 100vh; overflow: hidden; }
+
+/* ===== Отметки: файл и заметка у расширения ===== */
+.patch-mark { color: var(--primary); cursor: pointer; font-size: .8rem; }
+.patch-mark:hover { color: var(--success); }
+
+/* Форма описания файла открывается поверх истории, если окна всё же
+   пересекутся по времени закрытия. */
+#patchEditModal { z-index: 1065; }
+
+/* Выбор нод на странице установки */
+.node-picker { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.node-chip {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.25rem 0.6rem; border-radius: 999px; cursor: pointer;
+    background: var(--surface-alt, rgba(127,127,127,0.12));
+    border: 1px solid var(--border, rgba(127,127,127,0.25));
+    font-size: 0.85rem;
+}
+.node-chip input { margin: 0; }
+.node-chip:hover { border-color: var(--accent, #4c8dff); }
+
+/* Группировка заданий по датам */
+.task-day {
+    border-bottom: 1px solid var(--border, rgba(127,127,127,0.18));
+    padding: 0.25rem 0;
+}
+.task-day:last-child { border-bottom: 0; }
+.task-day > summary {
+    cursor: pointer;
+    padding: 0.5rem 0.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: baseline;
+    list-style: none;
+}
+.task-day > summary::-webkit-details-marker { display: none; }
+.task-day > summary::before {
+    content: '▸';
+    color: var(--muted, #8a93a3);
+    transition: transform 0.15s ease;
+    display: inline-block;
+}
+.task-day[open] > summary::before { transform: rotate(90deg); }
+.task-day-date { font-weight: 600; }
+.task-day-totals { color: var(--muted, #8a93a3); font-size: 0.875rem; }
+.task-day > summary:hover { background: rgba(127,127,127,0.08); border-radius: 0.375rem; }
+
+.portal-back {
+    margin-right: 14px;
+    white-space: nowrap;
+}

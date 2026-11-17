@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Учет расширений 1С{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}?v={{ asset_version }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<nav class="app-nav">
+    <div class="app-nav-inner">
+        <a class="app-brand" href="/">
+            <i class="bi bi-hdd-network"></i><span>1С&nbsp;Патчи</span>
+        </a>
+
+        <div class="app-links">
+            <a href="/" class="app-link {% if active == 'nodes' %}active{% endif %}">Ноды</a>
+            <a href="/overview" class="app-link {% if active == 'overview' %}active{% endif %}">Обзор</a>
+            <a href="/search" class="app-link {% if active == 'search' %}active{% endif %}">Поиск</a>
+            <a href="/archive" class="app-link {% if active == 'archive' %}active{% endif %}">Архив</a>
+            <a href="/install" class="app-link {% if active == 'install' %}active{% endif %}">Установка</a>
+            <a href="/checks" class="app-link {% if active == 'checks' %}active{% endif %}">Проверки</a>
+            {% if current_role == 'admin' %}
+            <div class="dropdown app-dropdown">
+                <button class="app-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    Админ
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item {% if active == 'audit' %}active{% endif %}" href="/audit">Журнал изменений</a></li>
+                    <li><a class="dropdown-item {% if active == 'users' %}active{% endif %}" href="/users">Пользователи</a></li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="app-actions">
+            {% if portal_url %}
+            <a class="app-link portal-back" href="{{ portal_url }}">Вернуться на портал</a>
+            {% endif %}
+            <button type="button" class="theme-btn" id="themeToggle" title="Сменить тему" aria-label="Сменить тему">🌙</button>
+            <a id="authLink" class="app-auth" href="/login">Войти</a>
+        </div>
+    </div>
+</nav>
+
+{% block content %}{% endblock %}
+
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='shared.js') }}?v={{ asset_version }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

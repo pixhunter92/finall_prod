@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% set active = 'install' %}
+{% block title %}Установка расширений — Учет расширений 1С{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    {% if not is_authenticated %}
+        <div class="card"><div class="card-body muted">
+            Раздел доступен после входа: здесь видно задания на установку расширений.
+        </div></div>
+    {% else %}
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h6 class="mb-3">Новое задание</h6>
+            <div class="row g-2 align-items-end mb-3">
+                <div class="col-md-4">
+                    <label class="form-label small" for="installFile">Файл расширения (.cfe)</label>
+                    <input class="form-control form-control-sm" type="file" id="installFile" accept=".cfe">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small" for="installName">Имя расширения</label>
+                    <input class="form-control form-control-sm" id="installName"
+                           placeholder="из имени файла">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small" for="installVersion">Версия</label>
+                    <input class="form-control form-control-sm" id="installVersion" placeholder="необязательно">
+                </div>
+            </div>
+
+            <label class="form-label small">Ноды</label>
+            <div class="node-picker mb-3">
+                {% for node in nodes %}
+                    <label class="node-chip">
+                        <input type="checkbox" class="install-node" value="{{ node.id }}">
+                        <span>{{ node.name }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary btn-sm" id="createTaskBtn" onclick="createTask()">Отправить в 1С</button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="toggleAllNodes(this)">Выбрать все</button>
+                <span class="muted small align-self-center" id="installHint"></span>
+            </div>
+            <p class="muted small mb-0 mt-2">
+                Задание появится у ноды в 1С. Установка выполняется там вручную, по кнопке —
+                автоматически ничего не ставится.
+            </p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0">Задания</h6>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="muted small" id="tasksUpdated"></span>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="loadTasks()">Обновить</button>
+                </div>
+            </div>
+            <div id="tasksTable">
+                <div class="text-center py-3"><div class="loading"></div></div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='install.js') }}?v={{ asset_version }}"></script>
+{% endblock %}

@@ -1,0 +1,56 @@
+# -*- coding: utf-8 -*-
+"""Ноды — информационные базы, с которых приходят шаблоны."""
+from flask import jsonify, request, abort
+
+from ..db import db
+from ..models import Node, TemplateFile
+from . import api
+
+
+def get_or_create_node(name):
+    name = (name or '').strip()
+    if not name:
+        return None
+    node = Node.query.filter_by(name=name).first()
+    if node is None:
+        node = Node(name=name)
+        db.session.add(node)
+        db.session.flush()
+    return node
+
+
+@api.get('/nodes')
+def list_nodes():
+    nodes = Node.query.order_by(Node.name).all()
+    return jsonify([node.to_dict() for node in nodes])
+
+
+@api.post('/nodes')
+def create_node():
+    payload = request.get_json(silent=True) or {}
+    name = (payload.get('name') or '').strip()
+
+    if not name:
+        return jsonify({'error': 'Не указано имя ноды', 'code': 'no_name'}), 400
+
+    if Node.query.filter_by(name=name).first():
+        return jsonify({'error': 'Такая нода уже есть', 'code': 'exists'}), 409
+
+    node = Node(name=name, description=(payload.get('description') or '').strip())
+    db.session.add(node)
+    db.session.commit()
+
+    return jsonify(node.to_dict()), 201
+
+
+@api.delete('/nodes/<int:node_id>')
+def delete_node(node_id):
+    node = db.session.get(Node, node_id)
+    if node is None:
+        abort(404)
+
+    TemplateFile.query.filter_by(node_id=node.id).delete()
+    db.session.delete(node)
+    db.session.commit()
+
+    return jsonify({'deleted': node_id})

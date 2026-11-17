@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% set active = 'users' %}
+{% block title %}Пользователи — Учет расширений 1С{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h6 class="mb-3">Добавить пользователя</h6>
+            <form id="userForm" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small">Логин</label>
+                    <input class="form-control form-control-sm" name="username" required autocomplete="off">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Пароль</label>
+                    <input class="form-control form-control-sm" name="password" type="password" required
+                           minlength="6" autocomplete="new-password">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Роль</label>
+                    <select class="form-select form-select-sm" name="role">
+                        <option value="viewer">viewer — только просмотр</option>
+                        <option value="admin">admin — просмотр и изменения</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary btn-sm" type="submit">Добавить</button>
+                    <span class="muted small ms-2" id="userError"></span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h6 class="mb-3">Пользователи в базе</h6>
+            {% if not users %}
+                <p class="muted mb-0">
+                    В базе пока никого. Вход работает по пользователям из <code>.env</code> —
+                    они перечислены ниже.
+                </p>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr><th>Логин</th><th>Роль</th><th>Статус</th><th>Последний вход</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    {% for u in users %}
+                        <tr>
+                            <td><strong>{{ u.username }}</strong></td>
+                            <td>
+                                <select class="form-select form-select-sm role-select" data-id="{{ u.id }}" style="width:auto">
+                                    <option value="viewer" {% if u.role == 'viewer' %}selected{% endif %}>viewer</option>
+                                    <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option>
+                                </select>
+                            </td>
+                            <td>
+                                {% if u.is_active %}<span class="badge bg-success">активен</span>
+                                {% else %}<span class="badge bg-secondary">отключён</span>{% endif %}
+                            </td>
+                            <td class="muted small">{{ u.last_login_at or '—' }}</td>
+                            <td class="text-end text-nowrap">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="toggleUser({{ u.id }}, {{ 'false' if u.is_active else 'true' }})"
+                                        title="{{ 'Отключить' if u.is_active else 'Включить' }}">
+                                    <i class="bi bi-power"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" onclick="resetPassword({{ u.id }})" title="Сменить пароль">
+                                    <i class="bi bi-key"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteUser({{ u.id }})" title="Удалить">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h6 class="mb-2">Аварийный вход из окружения</h6>
+            <p class="muted small mb-2">
+                Эти пользователи заданы в <code>.env</code> и работают, даже если база недоступна
+                или в ней не осталось администраторов. Управлять ими можно только через файл.
+            </p>
+            {% if env_users %}
+                {% for name in env_users %}<span class="badge bg-secondary node-pill">{{ name }}</span>{% endfor %}
+            {% else %}
+                <span class="muted small">Не заданы.</span>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='users.js') }}?v={{ asset_version }}"></script>
+{% endblock %}

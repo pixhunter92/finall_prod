@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% set active = 'nodes' %}
+{% block body_class %}app-shell{% endblock %}
+{% block title %}Учет расширений 1С{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+        <div class="row mb-2">
+            <div class="col-12">
+                <div class="card text-white app-header">
+                    <div class="card-body py-2">
+                        <div class="d-flex align-items-center flex-wrap">
+                            <i class="bi bi-hdd-network" style="font-size: 1.5rem; margin-right: 10px;"></i>
+                            <h5 class="mb-0 me-auto">Учет расширений 1С (Ноды)</h5>
+                            <div class="btn-group">
+                                <button class="btn btn-light btn-sm js-admin" onclick="showAddNodeModal()"><i class="bi bi-hdd"></i> Добавить ноду</button>
+                                <button class="btn btn-success btn-sm js-admin" onclick="showImportModal()"><i class="bi bi-upload"></i> Импорт JSON</button>
+                                <button class="btn btn-info btn-sm" onclick="showCompareNodesModal()"><i class="bi bi-git-compare"></i> Сравнить ноды</button>
+                                <button class="btn btn-warning btn-sm" onclick="exportToExcel()"><i class="bi bi-file-excel"></i> Excel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row row-stretch">
+            <div class="col-md-2 left-col">
+                <div class="card card-nodes">
+                    <div class="card-header bg-light py-2"><h6 class="mb-0"><i class="bi bi-hdd-stack"></i> Ноды</h6></div>
+                    <div class="px-2 pt-2 pb-1">
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control form-control-sm" id="nodeFilter"
+                                   placeholder="Фильтр по ноде" oninput="onNodeFilterInput()">
+                            <button class="btn btn-outline-secondary" type="button" id="nodeFilterClear"
+                                    onclick="clearNodeFilter()" title="Сбросить фильтр"
+                                    style="display:none">&times;</button>
+                        </div>
+                        <div class="small muted mt-1" id="nodeFilterHint" style="display:none"></div>
+                    </div>
+                    <div class="card-body p-2" id="nodesList">
+                        <div class="text-center py-2"><div class="loading"></div><p class="mb-0 small">Загрузка...</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-10 right-col">
+                <div class="bg-light px-2 py-1 rounded mb-1 small" id="currentNodeInfo" style="display: none;">
+                    <strong id="currentNodeName"></strong> -
+                    <span id="currentNodeSession"></span> -
+                    <span id="currentNodeCount"></span>
+                </div>
+
+                <div class="row g-1 mb-1" id="stats-container"></div>
+
+                <div class="row g-1 mb-1">
+                    <div class="col-6">
+                        <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="Поиск..." onkeyup="filterExtensions()">
+                    </div>
+                    <div class="col-6">
+                        <select class="form-select form-select-sm" id="purposeFilter" onchange="filterExtensions()">
+                            <option value="">Все</option>
+                            <option value="Исправление">Исправление</option>
+                            <option value="Дополнение">Дополнение</option>
+                            <option value="Адаптация">Адаптация</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card card-table">
+                    <div class="card-body p-0">
+                        <div class="table-responsive" style="overflow-y: auto;">
+                            <table class="table table-hover table-sm mb-0">
+                                <thead class="sticky-head">
+                                    <tr>
+                                        <th><input type="checkbox" id="selectAll" onchange="toggleSelectAll()"></th>
+                                        <th class="sortable" onclick="setSort('active')">Статус <span class="sort-ind" data-ind="active"></span></th>
+                                        <th class="sortable" onclick="setSort('name')">Имя <span class="sort-ind" data-ind="name"></span></th>
+                                        <th class="sortable" onclick="setSort('version')">Версия <span class="sort-ind" data-ind="version"></span></th>
+                                        <th class="sortable col-optional" onclick="setSort('purpose')">Назначение <span class="sort-ind" data-ind="purpose"></span></th>
+                                        <th>Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="extensionsTableBody">
+                                    <tr><td colspan="6" class="text-center py-3"><div class="loading"></div></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-2">
+                    <button class="btn btn-primary btn-sm js-admin" onclick="bulkToggle(true)"><i class="bi bi-check-all"></i> Активировать</button>
+                    <button class="btn btn-secondary btn-sm js-admin" onclick="bulkToggle(false)"><i class="bi bi-x-circle"></i> Деактивировать</button>
+                    <button class="btn btn-danger btn-sm js-admin" onclick="bulkDelete()"><i class="bi bi-trash"></i> Удалить</button>
+                    <button class="btn btn-light btn-sm js-admin" onclick="showAddModal()"><i class="bi bi-plus-circle"></i> Добавить расширение</button>
+                    <button class="btn btn-outline-primary btn-sm js-auth" onclick="downloadSelectedFiles()">
+                        <i class="bi bi-download"></i> Скачать файлы выделенных
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления ноды -->
+    <div class="modal fade" id="nodeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Добавить ноду</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label>Имя ноды *</label><input type="text" class="form-control" id="nodeName" placeholder="Например: Сервер 1"></div>
+                    <div class="mb-3"><label>Описание</label><input type="text" class="form-control" id="nodeDescription"></div>
+                    <div class="row">
+                        <div class="col-8"><label>Хост</label><input type="text" class="form-control" id="nodeHost" placeholder="localhost"></div>
+                        <div class="col-4"><label>Порт</label><input type="text" class="form-control" id="nodePort" placeholder="1540"></div>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="button" class="btn btn-primary" onclick="saveNode()">Сохранить</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно импорта -->
+    <div class="modal fade" id="importModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Импорт JSON</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <div class="mb-3"><label>Выберите ноду *</label><select class="form-select" id="importNodeId"></select></div>
+                    <div class="mb-3"><label>JSON файл *</label><input type="file" id="fileInput" accept=".json" class="form-control"></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="button" class="btn btn-primary" onclick="importData()">Импортировать</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления расширения -->
+    <div class="modal fade" id="extensionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title" id="modalTitle">Добавить</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" id="extensionId">
+                    <div class="mb-3"><label>Имя *</label><input type="text" class="form-control" id="name"></div>
+                    <div class="mb-3"><label>Версия</label><input type="text" class="form-control" id="version"></div>
+                    <div class="mb-3"><label>Назначение</label><select class="form-select" id="purpose"><option value="">Не указано</option><option value="Исправление">Исправление</option><option value="Дополнение">Дополнение</option><option value="Адаптация">Адаптация</option></select></div>
+                    <div class="mb-3"><label>Синоним</label><textarea class="form-control" id="synonym" rows="2"></textarea></div>
+                    <div class="mb-3"><input type="checkbox" id="isActive" checked> <label>Активно</label></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button><button type="button" class="btn btn-primary" onclick="saveExtension()">Сохранить</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно сравнения нод -->
+    <div class="modal fade compare-modal" id="compareNodesModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-git-compare"></i> Сравнение нод</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="filter-section">
+                        <label><strong>Выберите ноды для сравнения:</strong></label>
+                        <div class="node-checkboxes-container mt-2" id="nodeCheckboxes"></div>
+                        <div class="mt-3">
+                            <button class="btn btn-primary" onclick="performCompareNodes()"><i class="bi bi-git-compare"></i> Сравнить выбранные</button>
+                            <button class="btn btn-outline-secondary ms-2" onclick="selectAllNodes(true)">Выбрать все</button>
+                            <button class="btn btn-outline-secondary" onclick="selectAllNodes(false)">Снять все</button>
+                            <button class="btn btn-success ms-2" onclick="exportCompareToExcel()"><i class="bi bi-file-excel"></i> Экспорт в Excel</button>
+                        </div>
+                    </div>
+                    
+                    <div id="compareResults" style="display: none;">
+                        <div class="node-stats-badges" id="compareSummary"></div>
+                        
+                        <div class="stats-row">
+                            <div class="stat-box"><h4 id="totalUnique">0</h4><small>Уникальных расширений</small></div>
+                            <div class="stat-box"><h4 id="commonAll" class="text-success">0</h4><small>Общие для всех</small></div>
+                        </div>
+                        
+                        <ul class="nav compare-tabs" role="tablist">
+                            <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-matrix"><i class="bi bi-table"></i> Матрица присутствия</a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-common"><i class="bi bi-check-circle"></i> Общие для всех</a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-unique"><i class="bi bi-star"></i> Уникальные</a></li>
+                        </ul>
+                        
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="tab-matrix">
+                                <div class="d-flex align-items-center mb-2 flex-wrap gap-2">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Фильтр матрицы">
+                                        <input type="radio" class="btn-check" name="matrixFilter" id="mfAll"
+                                               value="all" checked onchange="setMatrixFilter('all')">
+                                        <label class="btn btn-outline-secondary btn-sm" for="mfAll">Все</label>
+
+                                        <input type="radio" class="btn-check" name="matrixFilter" id="mfMissing"
+                                               value="missing" onchange="setMatrixFilter('missing')">
+                                        <label class="btn btn-outline-secondary btn-sm" for="mfMissing">Не на всех нодах</label>
+
+                                        <input type="radio" class="btn-check" name="matrixFilter" id="mfVersions"
+                                               value="versions" onchange="setMatrixFilter('versions')">
+                                        <label class="btn btn-outline-secondary btn-sm" for="mfVersions">Разные версии</label>
+                                    </div>
+                                    <span class="text-muted small ms-auto" id="matrixCount"></span>
+                                </div>
+                                <div class="matrix-wrapper"><table class="table table-bordered matrix-table" id="matrixTable"></table></div>
+                            </div>
+                            <div class="tab-pane fade" id="tab-common"><div class="common-list" id="commonList"></div></div>
+                            <div class="tab-pane fade" id="tab-unique"><div class="unique-list" id="uniqueList"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Заметка -->
+    <div class="modal fade" id="noteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="noteTitle">Заметка</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea class="form-control" id="noteText" rows="5"
+                              placeholder="Например: отключено до обновления 1С"></textarea>
+                    <div class="muted small mt-2" id="noteMeta"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-danger me-auto js-admin" onclick="deleteNote()">Удалить</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                    <button type="button" class="btn btn-primary js-admin" onclick="saveNote()">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Описание файла патча -->
+    <div class="modal fade" id="patchEditModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Описание файла</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small" for="patchEditVersion">Версия</label>
+                        <input class="form-control form-control-sm" id="patchEditVersion">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small" for="patchEditComment">Для чего нужен патч</label>
+                        <textarea class="form-control" id="patchEditComment" rows="4"
+                                  placeholder="Например: закрывает ошибку проведения, ставится до обновления"></textarea>
+                    </div>
+                    <div class="muted small" id="patchEditMeta"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" onclick="savePatchEdit()">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- История расширения -->
+    <div class="modal fade" id="historyModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historyTitle">История расширения</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="historyBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-notification">
+        <div id="notificationToast" class="toast"><div class="toast-header"><strong id="toastTitle"></strong><button type="button" class="btn-close" data-bs-dismiss="toast"></button></div><div class="toast-body" id="toastMessage"></div></div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}?v={{ asset_version }}"></script>
+{% endblock %}

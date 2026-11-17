@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% set active = 'archive' %}
+{% block title %}Архив расширений — Учет расширений 1С{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="card mb-3">
+        <div class="card-body py-3">
+            <form method="get" action="/archive" class="search-form">
+                <input class="form-control" type="search" name="q" value="{{ query }}"
+                       placeholder="Поиск по имени расширения" autofocus>
+                <button class="btn btn-primary" type="submit">Найти</button>
+            </form>
+        </div>
+    </div>
+
+    {% if not groups %}
+        <div class="card"><div class="card-body muted">
+            {% if query %}
+                По запросу «{{ query }}» ничего не найдено.
+            {% else %}
+                Архив пуст. Он наполняется при каждой выгрузке из 1С и хранит всё,
+                что когда-либо стояло на нодах — даже если расширение потом сняли.
+            {% endif %}
+        </div></div>
+    {% else %}
+    <p class="muted small">
+        Всего расширений: {{ groups|length }}.
+        <span class="ms-2">
+            <span class="badge bg-success">нода</span> стоит сейчас,
+            <span class="badge bg-secondary">нода</span> снято.
+        </span>
+    </p>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width:32%">Расширение</th>
+                            <th>Версии</th>
+                            <th>Нод</th>
+                            <th>Где было</th>
+                            <th>Первый / последний раз</th>
+                            <th>Файлы</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for g in groups %}
+                        <tr>
+                            <td>
+                                <strong class="mono">{{ g.name }}</strong>
+                                {% if g.synonym %}<br><small class="muted">{{ g.synonym }}</small>{% endif %}
+                            </td>
+                            <td class="mono small">
+                                {% for v in g.versions %}{{ v }}{% if not loop.last %}, {% endif %}{% endfor %}
+                            </td>
+                            <td>
+                                {{ g.present_count }} / {{ g.nodes|length }}
+                                {% if g.removed_count %}<br><small class="text-danger">снято с {{ g.removed_count }}</small>{% endif %}
+                            </td>
+                            <td>
+                                {% for n in g.nodes %}
+                                    <span class="badge node-pill {{ 'bg-success' if n.present else 'bg-secondary' }}"
+                                          title="{{ n.present and 'стоит сейчас' or 'снято' }}{% if n.version %}, версия {{ n.version }}{% endif %}">{{ n.name }}</span>
+                                {% endfor %}
+                            </td>
+                            <td class="muted small">
+                                {{ g.first_seen_text }}<br>{{ g.last_seen_text }}
+                            </td>
+                            <td>
+                                {% if g.files %}
+                                    <details>
+                                        <summary class="small">{{ g.files|length }} файл(ов)</summary>
+                                        <div class="mt-1">
+                                        {% for f in g.files %}
+                                            <div class="small mb-1">
+                                                <span class="mono">{{ f.version or '—' }}</span>
+                                                · {{ f.size_human }}
+                                                {% if f.node_name %}· нода {{ f.node_name }}{% endif %}
+                                                <br>
+                                                {% if is_authenticated %}
+                                                <a href="/api/patches/{{ f.id }}/download" class="small">скачать</a>
+                                            {% else %}
+                                                <span class="muted">войдите, чтобы скачать</span>
+                                            {% endif %}
+                                            </div>
+                                        {% endfor %}
+                                        </div>
+                                    </details>
+                                {% else %}
+                                    <span class="muted small">нет</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not is_authenticated %}
+    <p class="muted small text-center mt-3 mb-0">
+        Скачивание файлов доступно после входа. Просмотр архива — свободный.
+    </p>
+    {% endif %}
+
+    <p class="muted small text-center mt-3 mb-0">
+        Архив не зависит от срока хранения выгрузок: даже после чистки старых сессий
+        список расширений и все загруженные файлы остаются.
+    </p>
+</div>
+{% endblock %}

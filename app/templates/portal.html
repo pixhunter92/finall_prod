@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="home-grid">
+
+  <a class="home-card" href="{{ url_for('views.patches_section') }}">
+    <h2>Патчи и расширения</h2>
+    {% if patches %}
+    <div class="stats">
+      <div class="stat"><b>{{ patches.nodes }}</b><span>нод</span></div>
+      <div class="stat"><b>{{ patches.changes }}</b><span>изменений</span></div>
+    </div>
+    <p class="hint">Обмен расширениями конфигурации: матрица версий, история, архив, задания на установку.</p>
+    {% else %}
+    <p class="empty-inline">Сервис недоступен</p>
+    {% endif %}
+    <span class="home-open">Перейти в раздел →</span>
+  </a>
+
+  <a class="home-card" href="{{ url_for('views.templates_page') }}">
+    <h2>ШМД</h2>
+    <div class="stats">
+      <div class="stat"><b>{{ node_count }}</b><span>нод</span></div>
+      <div class="stat"><b>{{ actual_count }}</b><span>актуальных</span></div>
+      <div class="stat warn"><b>{{ archived_count }}</b><span>в архиве</span></div>
+    </div>
+    <p class="hint">Шаблоны медицинских документов: актуальные версии и архив, скачивание файлов.</p>
+    <span class="home-open">Перейти в раздел →</span>
+  </a>
+
+</div>
+{% endblock %}

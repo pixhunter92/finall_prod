@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set active = 'audit' %}
+{% block title %}Журнал изменений — Учет расширений 1С{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+                <h6 class="mb-0 me-auto">Журнал изменений</h6>
+                <span class="muted small">последние {{ rows|length }} записей</span>
+            </div>
+
+            {% if not rows %}
+                <p class="muted mb-0">Пока пусто — изменения появятся здесь после первых правок.</p>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr><th>Когда</th><th>Кто</th><th>Действие</th><th>Объект</th><th>Детали</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for r in rows %}
+                        <tr>
+                            <td class="mono">{{ r.created_at }}</td>
+                            <td>{{ r.user }}</td>
+                            <td><span class="badge bg-secondary kind">{{ r.action }}</span></td>
+                            <td class="mono">{{ r.entity or '—' }}{% if r.entity_id %}:{{ r.entity_id }}{% endif %}</td>
+                            <td class="muted small">{{ (r.details or '')|truncate(120) }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <p class="muted small text-center mt-3 mb-0">
+        Журнал доступен только администратору. Полная выгрузка — <code>flask audit --limit 500</code>.
+    </p>
+</div>
+{% endblock %}

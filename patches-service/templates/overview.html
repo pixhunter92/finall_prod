@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% set active = 'overview' %}
+{% block title %}Обзор — Учет расширений 1С{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-md-3">
+            <div class="card stat">
+                <div class="value">{{ summary.nodes }}</div>
+                <div class="label">Всего нод</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat">
+                <div class="value text-success">{{ summary.ok }}</div>
+                <div class="label">Свежие данные</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat">
+                <div class="value text-warning">{{ summary.stale + summary.old }}</div>
+                <div class="label">Устаревшие</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat">
+                <div class="value text-primary">{{ summary.changes }}</div>
+                <div class="label">Изменений</div>
+            </div>
+        </div>
+    </div>
+
+    {% if silent %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <h6 class="mb-3">Требуют внимания: {{ silent|length }}</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr><th>Нода</th><th>Последняя выгрузка</th><th>Расширений</th><th>Статус</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for n in silent %}
+                        <tr>
+                            <td><strong>{{ n.name }}</strong></td>
+                            <td>{{ n.age }}{% if n.last_date %} <span class="muted">({{ n.last_date }})</span>{% endif %}</td>
+                            <td>{{ n.total }}</td>
+                            <td>
+                                {% if n.status == 'missing' %}<span class="badge bg-secondary">нет данных</span>
+                                {% elif n.status == 'stale' %}<span class="badge bg-warning text-dark">устарели</span>
+                                {% else %}<span class="badge bg-danger">давно</span>{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+                <h6 class="mb-0 me-auto">Изменения с прошлой выгрузки</h6>
+                <span class="muted small">показано {{ changes|length }} из {{ changes_total }}</span>
+            </div>
+
+            {% if not changes %}
+                <p class="muted mb-0">Изменений нет — либо выгрузок было меньше двух, либо наборы совпадают.</p>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr><th>Тип</th><th>Нода</th><th>Расширение</th><th>Было</th><th>Стало</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for c in changes %}
+                        <tr>
+                            <td>
+                                {% if c.kind == 'added' %}<span class="badge bg-success kind">добавлено</span>
+                                {% elif c.kind == 'removed' %}<span class="badge bg-danger kind">удалено</span>
+                                {% elif c.kind == 'version' %}<span class="badge bg-info text-dark kind">версия</span>
+                                {% elif c.kind == 'status' %}<span class="badge bg-warning text-dark kind">статус</span>
+                                {% else %}<span class="badge bg-secondary kind">переименовано</span>{% endif %}
+                            </td>
+                            <td>{{ c.node_name }}</td>
+                            <td class="mono">{{ c.name }}</td>
+                            <td class="muted">{{ c.before or '—' }}</td>
+                            <td>{{ c.after or '—' }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if changes_truncated %}
+            <p class="muted small mb-0 mt-2">
+                Показаны первые {{ changes|length }} изменений из {{ changes_total }}. Полный список — через API
+                <code>/api/overview</code>.
+            </p>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h6 class="mb-3">Все ноды</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr><th>Нода</th><th>Последняя выгрузка</th><th>Всего</th><th>Активных</th><th>Отключённых</th><th>Статус</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for n in nodes %}
+                        <tr>
+                            <td><strong>{{ n.name }}</strong></td>
+                            <td>{{ n.age }}{% if n.last_date %} <span class="muted">({{ n.last_date }})</span>{% endif %}</td>
+                            <td>{{ n.total }}</td>
+                            <td class="text-success">{{ n.active }}</td>
+                            <td class="{% if n.inactive %}text-danger{% else %}muted{% endif %}">{{ n.inactive }}</td>
+                            <td>
+                                {% if n.status == 'ok' %}<span class="badge bg-success">свежие</span>
+                                {% elif n.status == 'stale' %}<span class="badge bg-warning text-dark">устарели</span>
+                                {% elif n.status == 'old' %}<span class="badge bg-danger">давно</span>
+                                {% else %}<span class="badge bg-secondary">нет данных</span>{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <p class="muted small text-center mt-3 mb-0">
+        Свежими считаются данные не старше {{ config.FRESH_HOURS }} ч, устаревшими — до {{ config.STALE_DAYS }} дн.
+    </p>
+</div>
+{% endblock %}

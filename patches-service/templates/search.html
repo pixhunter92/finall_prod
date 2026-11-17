@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% set active = 'search' %}
+{% block title %}Поиск — Учет расширений 1С{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="card mb-3">
+        <div class="card-body py-3">
+            <form method="get" action="/search" class="search-form">
+                <input class="form-control" type="search" name="q" value="{{ query }}"
+                       placeholder="Имя, синоним или версия — например ИМЦ или EF_00_0001" autofocus>
+                <button class="btn btn-primary" type="submit">Найти</button>
+            </form>
+        </div>
+    </div>
+
+    {% if not query %}
+        <div class="card"><div class="card-body muted">
+            Введите часть названия. Поиск идёт по последним выгрузкам всех нод.
+        </div></div>
+    {% elif not groups %}
+        <div class="card"><div class="card-body muted">
+            По запросу «{{ query }}» ничего не найдено.
+        </div></div>
+    {% else %}
+        <p class="muted small">
+            Найдено {{ groups|length }} расширений, {{ total }} совпадений на {{ node_total }} нодах.
+            <span class="ms-2">
+                <span class="badge bg-success">нода</span> установлено,
+                <span class="badge bg-secondary">нода</span> отключено,
+                <span class="badge bg-danger">нода</span> отсутствует.
+            </span>
+        </p>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th style="width:30%">Расширение</th>
+                                <th style="width:8%">Версия</th>
+                                <th style="width:10%">Есть на</th>
+                                <th>Установлено</th>
+                                <th>Не установлено</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for g in groups %}
+                            <tr>
+                                <td>
+                                    <strong class="mono">{{ g.name }}</strong>
+                                    {% if g.synonym %}<br><small class="muted">{{ g.synonym }}</small>{% endif %}
+                                </td>
+                                <td class="mono">{{ g.version or '—' }}</td>
+                                <td class="{% if g.installed_count < g.total_nodes %}text-danger{% else %}text-success{% endif %}">
+                                    <strong>{{ g.installed_count }}</strong> / {{ g.total_nodes }}
+                                </td>
+                                <td>
+                                    {% for n in g.nodes %}
+                                        <span class="badge node-pill {{ 'bg-success' if n.active else 'bg-secondary' }}"
+                                              title="{{ n.session_date }}{{ '' if n.active else ' — отключено' }}">{{ n.name }}</span>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    {% for m in g.missing %}
+                                        <span class="badge node-pill bg-danger"
+                                              title="{{ 'не установлено' if m.has_data else 'нет данных: нода не присылала выгрузок' }}">{{ m.name }}</span>
+                                    {% else %}
+                                        <span class="text-success small">на всех нодах</span>
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

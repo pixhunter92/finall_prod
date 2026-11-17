@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход — Учет расширений 1С</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}?v={{ asset_version }}">
+</head>
+<body class="login-body">
+    <div class="card login-card">
+        <div class="card-body">
+            <div class="text-center mb-4">
+                <div class="login-icon">🗂️</div>
+                <h5 class="mt-2 mb-1">Учет расширений 1С</h5>
+                <p class="text-muted small mb-0">Вход для администратора</p>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger py-2 small" role="alert">{{ error }}</div>
+            {% endif %}
+
+            <form method="post" action="/login" autocomplete="off">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <div class="mb-3">
+                    <label class="form-label small" for="username">Логин</label>
+                    <input class="form-control" id="username" name="username" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small" for="password">Пароль</label>
+                    <input class="form-control" id="password" name="password" type="password" required>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Войти</button>
+            </form>
+
+            <div class="text-center mt-3">
+                <a class="small text-decoration-none" href="/">← Вернуться к просмотру</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

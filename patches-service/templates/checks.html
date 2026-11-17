@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% set active = 'checks' %}
+{% block title %}Проверки — Учет расширений 1С{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="row g-2 mb-3">
+        <div class="col-4">
+            <div class="card stat">
+                <div class="value">{{ summary.rules }}</div>
+                <div class="label">Правил</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card stat">
+                <div class="value {% if summary.violations %}text-danger{% else %}text-success{% endif %}">{{ summary.violations }}</div>
+                <div class="label">Нарушений</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card stat">
+                <div class="value">{{ summary.nodes }}</div>
+                <div class="label">Нод проверено</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3 js-admin">
+        <div class="card-body">
+            <h6 class="mb-3">Добавить правило</h6>
+            <form id="ruleForm" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small">Название</label>
+                    <input class="form-control form-control-sm" name="title" required
+                           placeholder="Например: модуль полисов на всех нодах">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Тип</label>
+                    <select class="form-select form-select-sm" name="kind" required>
+                        <option value="must_exist">Должно быть на всех нодах</option>
+                        <option value="must_not_exist">Не должно быть нигде</option>
+                        <option value="min_version">Версия не ниже</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Имя или часть имени</label>
+                    <input class="form-control form-control-sm" name="pattern" required
+                           placeholder="ИМЦ_Проверка или EF_00_0001">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Мин. версия</label>
+                    <input class="form-control form-control-sm" name="version" placeholder="1.2.0">
+                </div>
+                <div class="col-12">
+                    <button class="btn btn-primary btn-sm" type="submit">Добавить</button>
+                    <span class="muted small ms-2" id="ruleError"></span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h6 class="mb-3">Правила</h6>
+            {% if not rules %}
+                <p class="muted mb-0">Правил пока нет. Добавьте первое — например, «ИМЦ_Проверка должна быть на всех нодах».</p>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr><th>Название</th><th>Тип</th><th>Шаблон</th><th>Версия</th><th>Статус</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    {% for r in rules %}
+                        <tr>
+                            <td><strong>{{ r.title }}</strong></td>
+                            <td class="muted small">
+                                {% if r.kind == 'must_exist' %}должно быть везде
+                                {% elif r.kind == 'must_not_exist' %}не должно быть
+                                {% else %}версия не ниже{% endif %}
+                            </td>
+                            <td class="mono">{{ r.pattern }}</td>
+                            <td class="mono">{{ r.version or '—' }}</td>
+                            <td>
+                                {% if r.enabled %}<span class="badge bg-success">включено</span>
+                                {% else %}<span class="badge bg-secondary">выключено</span>{% endif %}
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-danger js-admin" onclick="deleteRule({{ r.id }})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h6 class="mb-3">Отклонения</h6>
+            {% if not rules %}
+                <p class="muted mb-0">Добавьте правила, чтобы увидеть отклонения.</p>
+            {% elif not violations %}
+                <p class="text-success mb-0">Нарушений нет — все ноды соответствуют эталону.</p>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr><th>Правило</th><th>Нода</th><th>Расширение</th><th>Что не так</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for v in violations %}
+                        <tr>
+                            <td><strong>{{ v.rule_title }}</strong></td>
+                            <td>{{ v.node }}</td>
+                            <td class="mono">{{ v.extension or '—' }}</td>
+                            <td class="text-danger">{{ v.detail }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <p class="muted small text-center mt-3 mb-0">
+        Проверка считается по последним выгрузкам нод. Ноды без данных пропускаются.
+    </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='checks.js') }}?v={{ asset_version }}"></script>
+{% endblock %}

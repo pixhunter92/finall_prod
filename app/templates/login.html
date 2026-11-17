@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<form class="login" method="post" action="{{ url_for('views.login') }}">
+  <h1>Вход</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <label>Логин <input type="text" name="username" autofocus></label>
+  <label>Пароль <input type="password" name="password"></label>
+  <button type="submit">Войти</button>
+</form>
+{% endblock %}

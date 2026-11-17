@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-head">
+  <h1>Патчи и расширения</h1>
+  <a class="back" href="{{ url_for('views.portal') }}">← На главную</a>
+</div>
+
+{% if patches %}
+<div class="stats">
+  <div class="stat"><b>{{ patches.nodes }}</b><span>нод</span></div>
+  <div class="stat"><b>{{ patches.changes }}</b><span>изменений в истории</span></div>
+  <div class="stat ok"><b>{{ patches.ok }}</b><span>свежие</span></div>
+  <div class="stat warn"><b>{{ patches.old }}</b><span>устарели</span></div>
+</div>
+
+{% if nodes %}
+<table class="grid compact">
+  <thead>
+    <tr>
+      <th>Нода</th>
+      <th class="num">Расширений</th>
+      <th>Обновлена</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for node in nodes %}
+    <tr>
+      <td>{{ node.name }}</td>
+      <td class="num">{% if node.extensions is defined and node.extensions is not none %}{{ node.extensions }}{% else %}—{% endif %}</td>
+      <td>{% if node.age %}{{ node.age }}{% else %}—{% endif %}</td>
+      <td class="num">
+        <span class="badge {% if node.freshness == 'ok' %}fresh{% endif %}">{{ node.freshness or '—' }}</span>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<p class="section-actions">
+  {% if ui_url %}<a class="button" href="{{ ui_url }}" target="_blank" rel="noopener">Открыть полный интерфейс</a>{% endif %}
+</p>
+<p class="hint">Полный интерфейс — это отдельное приложение: матрица версий, поиск, архив, задания на установку.</p>
+{% else %}
+<p class="empty-inline">Сервис патчей не отвечает по адресу {{ patches_url }}.</p>
+<p class="section-actions"><a class="button" href="{{ url_for('views.portal') }}">На главную</a></p>
+{% endif %}
+{% endblock %}

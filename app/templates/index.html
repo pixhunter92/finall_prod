@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-head">
+  <h1>ШМД</h1>
+  <a class="back" href="{{ url_for('views.portal') }}">← На главную</a>
+</div>
+
+<div class="toolbar">
+  <input id="search" class="search" type="search" placeholder="Поиск по названию шаблона">
+  <select id="nodeFilter" class="select">
+    <option value="">Все ноды</option>
+    {% for node in nodes %}
+      <option value="{{ node.name }}">{{ node.name }}</option>
+    {% endfor %}
+  </select>
+  <label class="check">
+    <input id="showArchived" type="checkbox" checked> показывать архив
+  </label>
+  <span id="summary" class="summary"></span>
+</div>
+
+{% for title, groups, css, opened, total in [
+     ('Актуальные шаблоны', actual, 'group-actual', True, actual_count),
+     ('Архивные шаблоны', archived, 'group-archived', False, archived_count)] %}
+<details class="group {{ css }}" data-group="{{ 'actual' if css == 'group-actual' else 'archived' }}" {% if opened %}open{% endif %}>
+  <summary>{{ title }} <span class="count">{{ total }}</span></summary>
+
+  {% for node_name, rows in groups %}
+  <details class="node-group" data-node="{{ node_name }}" open>
+    <summary>{{ node_name }} <span class="count">{{ rows|length }}</span></summary>
+    <table class="grid">
+      <thead>
+        <tr>
+          <th>Шаблон ШМД</th>
+          <th>Тип</th>
+          <th>Версия</th>
+          <th>Загружен</th>
+          <th class="num">Размер</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr data-node="{{ node_name }}" data-name="{{ row.name|lower }}">
+          <td>{{ row.name }}</td>
+          <td>{{ row.kind or '—' }}</td>
+          <td>{% if row.version_label %}{{ row.version_label }}{% elif row.changed_at %}{{ row.changed_at }}{% else %}—{% endif %}</td>
+          <td>{{ row.uploaded_on }}</td>
+          <td class="num">{{ row.size_bytes|human_size }}</td>
+          <td class="num"><a class="dl" href="{{ url_for('api.download_file', file_id=row.id) }}" title="Скачать">⤓</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  {% else %}
+  <p class="empty-inline">Пока пусто</p>
+  {% endfor %}
+</details>
+{% endfor %}
+{% endblock %}
