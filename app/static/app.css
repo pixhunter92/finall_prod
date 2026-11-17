@@ -265,3 +265,18 @@ a.dl { font-size: 16px; }
 }
 .danger-btn:hover { background: #4a282b; }
 .danger-btn:disabled { opacity: .6; cursor: default; }
+
+.mini-actions { display: flex; gap: 6px; }
+
+.mini-btn {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 6px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.mini-btn:hover { color: var(--text); border-color: var(--accent); }
+.mini-btn:active { transform: translateY(1px); }

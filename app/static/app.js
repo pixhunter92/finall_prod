@@ -60,6 +60,26 @@ function apply() {
   summary.textContent = `актуальных: ${visible}`;
 }
 
+const expandAll = document.getElementById('expandAll');
+const collapseAll = document.getElementById('collapseAll');
+
+function setAllGroups(open) {
+  document.querySelectorAll('.group, .node-group').forEach((block) => {
+    // закрываем только то, что сейчас на экране: скрытые фильтром
+    // группы трогать незачем, иначе они «мигнут» при возврате
+    if (block.style.display === 'none') return;
+    block.open = open;
+  });
+}
+
+if (expandAll) {
+  expandAll.addEventListener('click', () => setAllGroups(true));
+}
+
+if (collapseAll) {
+  collapseAll.addEventListener('click', () => setAllGroups(false));
+}
+
 [search, nodeFilter, showArchived].forEach((element) => {
   if (!element) return;
   element.addEventListener('input', apply);
