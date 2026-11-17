@@ -1,17 +1,15 @@
 # Развёртывание в продакшен
 
-Два сервиса из одного репозитория, у каждого свой порт, домен и база.
+Один репозиторий, два сервиса. У каждого свой порт, домен и база.
 
 | Сервис | Порт | Домен | Каталог | База |
 |---|---|---|---|---|
 | Портал и ШМД | 5050 | `shmd.1-manual.ru` | `~/srv/shmd-templates` | `instance/shmd.db` |
 | Патчи и расширения | 5051 | `patches.1-manual.ru` | `~/srv/patches-service` | `~/srv/1cpatches/instance/extensions_nodes.db` |
 
-Вики занимает 8000 и домены `1-manual.ru`, `www.1-manual.ru` — её не трогаем.
+Вики занимает 8000 и домены `1-manual.ru`, `www.1-manual.ru`.
 
 ## 1. Настройки
-
-Скопировать примеры и заполнить:
 
 ```bash
 cp deploy/env/portal.env.example  ~/srv/shmd-templates/.env
@@ -27,13 +25,12 @@ chmod 600 ~/srv/shmd-templates/.env ~/srv/patches-service/.env
 ## 2. Выкладка
 
 ```bash
-sh deploy/redeploy.sh           # портал и ШМД
-sh deploy/redeploy-patches.sh   # патчи и расширения
+sh deploy/redeploy.sh           # портал и ШМД, порт 5050
+sh deploy/redeploy-patches.sh   # патчи и расширения, порт 5051
 ```
 
-Скрипты копируют код, ставят зависимости, перезапускают launchd-агент и
-проверяют `/health`. Данные не копируются: база и файлы патчей остаются
-на месте.
+Скрипты копируют код, ставят зависимости, перезапускают launchd-агент
+и ждут ответа `/health`. Данные не копируются.
 
 ## 3. Агенты launchd
 
@@ -42,8 +39,6 @@ sh deploy/redeploy-patches.sh   # патчи и расширения
 | `ru.shmd-templates.app.plist` | портал | 5050 |
 | `ru.patches-service.app.plist` | патчи | 5051 |
 | `ru.1cpatches.tunnel.plist` | туннель Cloudflare | — |
-
-Перезапуск одного сервиса:
 
 ```bash
 launchctl kickstart -k gui/$(id -u)/ru.shmd-templates.app
@@ -69,36 +64,35 @@ ingress:
   - service: http_status:404
 ```
 
-Записи DNS уже созданы через `cloudflared tunnel route dns`.
-
 ## 5. Общий вход
 
-Работает, когда на обоих сервисах совпадают:
+Совпадать должны:
 
 - `SECRET_KEY`;
 - `SESSION_COOKIE_NAME=portal_session`;
-- `SESSION_COOKIE_DOMAIN=.1-manual.ru` — чтобы cookie уходила на оба поддомена.
+- `SESSION_COOKIE_DOMAIN=.1-manual.ru`.
 
-При локальной проверке по `127.0.0.1` строку `SESSION_COOKIE_DOMAIN`
-нужно убрать: с ней браузер не примет cookie для этого хоста.
+При проверке по `127.0.0.1` строку `SESSION_COOKIE_DOMAIN` нужно убрать.
 
-## 6. Проверка после выкладки
+## 6. Проверка
 
 ```bash
-curl -s http://127.0.0.1:5050/health    # портал
-curl -s http://127.0.0.1:5051/health    # патчи
-curl -s http://127.0.0.1:5050/patches | head -1
+curl -s http://127.0.0.1:5050/health
+curl -s http://127.0.0.1:5051/health
 ```
 
-Ожидаемо: оба `"status":"ok"`, на портале видны два раздела со счётчиками.
+Ожидаемо: оба `"status":"ok"`.
 
 ## 7. Расширение 1С
 
-Отдельный репозиторий `1cpatches-extension`, версия **1.3.1.1**:
+Готовый файл — `artifacts/ИМЦ_ВыгрузкаРасширений.cfe` (версия 1.3.1.1).
+Пересобрать при необходимости:
 
-```
-ИМЦ_ВыгрузкаРасширений_1.3.1.1.cfe
+```bash
+cd extension
+PLATFORM_PATH=/opt/1cv8/8.3.27.2342 ./build.sh
 ```
 
-Содержит оба обмена в одном разделе «ИМЦ:Патч»: расширения и шаблоны ШМД.
-В базе заполняются две формы настроек — для патчей и для ШМД.
+Установка: Конфигуратор → Расширения конфигурации → добавить из файла →
+F7 → перезапуск. В базе заполняются две формы настроек: для патчей
+и для ШМД.
