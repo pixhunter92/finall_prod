@@ -126,7 +126,7 @@ def test_missing_endpoint(admin, sample_file):
     assert body['skipped'] == [digest]
 
 
-def test_download_requires_auth_and_returns_file(admin, app, sample_file):
+def test_download_open_for_everyone(admin, app, sample_file):
     payload, filename = sample_file()
 
     admin.post('/api/templates', data={
@@ -138,7 +138,7 @@ def test_download_requires_auth_and_returns_file(admin, app, sample_file):
     file_id = admin.get('/api/templates').get_json()[0]['id']
 
     anonymous = app.test_client()
-    assert anonymous.get(f'/api/templates/{file_id}/file').status_code == 401
+    assert anonymous.get(f'/api/templates/{file_id}/file').status_code == 200
 
     response = admin.get(f'/api/templates/{file_id}/file')
     assert response.status_code == 200

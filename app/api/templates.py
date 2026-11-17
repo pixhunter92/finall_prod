@@ -5,7 +5,7 @@ from datetime import date, datetime
 
 from flask import jsonify, request, send_file, abort
 
-from ..auth import authenticated_required, current_user_name
+from ..auth import current_user_name
 from ..db import db
 from ..models import Node, TemplateFile
 from ..storage import full_path, read_bytes, save_file, sha_of
@@ -223,8 +223,8 @@ def _max_bytes():
 
 
 @api.get('/templates/<int:file_id>/file')
-@authenticated_required
 def download_file(file_id):
+    """Скачивание файла шаблона — доступно без входа."""
     row = db.session.get(TemplateFile, file_id)
     if row is None or not row.rel_path:
         abort(404)
