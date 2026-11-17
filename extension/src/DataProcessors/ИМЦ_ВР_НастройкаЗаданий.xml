@@ -19,7 +19,7 @@
 					<v8:content>ИМЦ: Настройка заданий</v8:content>
 				</v8:item>
 			</Synonym>
-			<Comment>Состояние регламентных заданий обмена с 1cpatches и их включение</Comment>
+			<Comment>Состояние регламентных заданий обмена с сайтом и их включение</Comment>
 			<UseStandardCommands>true</UseStandardCommands>
 			<DefaultForm>DataProcessor.ИМЦ_ВР_НастройкаЗаданий.Form.Форма</DefaultForm>
 			<AuxiliaryForm/>

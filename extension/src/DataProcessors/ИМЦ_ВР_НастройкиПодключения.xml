@@ -16,10 +16,10 @@
 			<Synonym>
 				<v8:item>
 					<v8:lang>ru</v8:lang>
-					<v8:content>ИМЦ: Настройки подключения к 1cpatches</v8:content>
+					<v8:content>ИМЦ: Настройки подключения</v8:content>
 				</v8:item>
 			</Synonym>
-			<Comment>Форма настройки подключения к приложению 1cpatches и принудительной отправки</Comment>
+			<Comment>Форма настройки подключения к сайту и принудительной отправки</Comment>
 			<UseStandardCommands>true</UseStandardCommands>
 			<DefaultForm>DataProcessor.ИМЦ_ВР_НастройкиПодключения.Form.Форма</DefaultForm>
 			<AuxiliaryForm/>

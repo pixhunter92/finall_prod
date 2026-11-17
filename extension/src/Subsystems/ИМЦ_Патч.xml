@@ -9,7 +9,7 @@
 					<v8:content>ИМЦ:Патч</v8:content>
 				</v8:item>
 			</Synonym>
-			<Comment>Раздел для работы с приложением 1cpatches: настройки подключения и выгрузка расширений</Comment>
+			<Comment>Раздел для работы с сайтом: настройки подключения и выгрузка расширений</Comment>
 			<IncludeHelpInContents>false</IncludeHelpInContents>
 			<IncludeInCommandInterface>true</IncludeInCommandInterface>
 			<UseOneCommand>false</UseOneCommand>

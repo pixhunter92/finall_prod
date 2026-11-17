@@ -36,10 +36,10 @@
 			<Synonym>
 				<v8:item>
 					<v8:lang>ru</v8:lang>
-					<v8:content>ИМЦ: Настройки подключения к 1cpatches</v8:content>
+					<v8:content>ИМЦ: Настройки подключения</v8:content>
 				</v8:item>
 			</Synonym>
-			<Comment>Параметры подключения к приложению 1cpatches и состояние последней выгрузки</Comment>
+			<Comment>Параметры подключения к сайту и состояние последней выгрузки</Comment>
 			<UseStandardCommands>false</UseStandardCommands>
 			<EditType>InDialog</EditType>
 			<DefaultRecordForm/>
@@ -60,10 +60,10 @@
 					<Synonym>
 						<v8:item>
 							<v8:lang>ru</v8:lang>
-							<v8:content>Адрес сервера 1cpatches</v8:content>
+							<v8:content>Адрес сервера</v8:content>
 						</v8:item>
 					</Synonym>
-					<Comment>Например: http://72.56.14.186 или https://patches.example.ru</Comment>
+					<Comment>Например: https://patches.1-manual.ru</Comment>
 					<Type>
 						<v8:Type>xs:string</v8:Type>
 						<v8:StringQualifiers>
@@ -144,7 +144,7 @@
 							<v8:content>Идентификатор ноды</v8:content>
 						</v8:item>
 					</Synonym>
-					<Comment>Числовой идентификатор ноды в приложении 1cpatches (поле node_id)</Comment>
+					<Comment>Числовой идентификатор ноды на сайте (поле node_id)</Comment>
 					<Type>
 						<v8:Type>xs:decimal</v8:Type>
 						<v8:NumberQualifiers>
@@ -199,7 +199,7 @@
 							<v8:content>Таймаут, секунд</v8:content>
 						</v8:item>
 					</Synonym>
-					<Comment>Таймаут соединения с сервером 1cpatches в секундах</Comment>
+					<Comment>Таймаут соединения с сервером в секундах</Comment>
 					<Type>
 						<v8:Type>xs:decimal</v8:Type>
 						<v8:NumberQualifiers>

@@ -19,7 +19,7 @@
 					<v8:content>ИМЦ: Задания на установку расширений</v8:content>
 				</v8:item>
 			</Synonym>
-			<Comment>Задания, отправленные с сайта 1cpatches: список и установка</Comment>
+			<Comment>Задания, отправленные с сайта: список и установка</Comment>
 			<UseStandardCommands>true</UseStandardCommands>
 			<DefaultForm>DataProcessor.ИМЦ_ВР_ЗаданияНаУстановку.Form.Форма</DefaultForm>
 			<AuxiliaryForm/>
