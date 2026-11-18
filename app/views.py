@@ -111,6 +111,18 @@ def _patches_summary():
     }
 
 
+def _node_count(category='shmd'):
+    """Сколько нод реально имеют файлы этой категории."""
+    from sqlalchemy import func
+
+    from .db import db
+    from .models import TemplateFile
+
+    return (db.session.query(func.count(func.distinct(TemplateFile.node_id)))
+            .filter(TemplateFile.category == category)
+            .scalar() or 0)
+
+
 def _latest_templates(category='shmd'):
     """Последняя версия каждого файла в каждой ноде для категории."""
     from .models import TemplateFile
@@ -143,6 +155,8 @@ def portal():
         archived_count=len([row for row in shmd if row.archived]),
         pf_count=len([row for row in pf if not row.archived]),
         pf_archived=len([row for row in pf if row.archived]),
+        pf_nodes=_node_count('pf'),
+        shmd_nodes=_node_count('shmd'),
         node_count=Node.query.count(),
     )
 
