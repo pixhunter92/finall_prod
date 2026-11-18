@@ -191,7 +191,7 @@
 			<Title>
 				<v8:item>
 					<v8:lang>ru</v8:lang>
-					<v8:content>Отправка расширений</v8:content>
+					<v8:content>Отправить расширения</v8:content>
 				</v8:item>
 			</Title>
 			<Action>ОтправитьСейчас</Action>
@@ -200,7 +200,7 @@
 			<Title>
 				<v8:item>
 					<v8:lang>ru</v8:lang>
-					<v8:content>Отправка ШМД</v8:content>
+					<v8:content>Отправить ШМД</v8:content>
 				</v8:item>
 			</Title>
 			<Action>ОтправитьШМД</Action>
@@ -209,7 +209,7 @@
 			<Title>
 				<v8:item>
 					<v8:lang>ru</v8:lang>
-					<v8:content>Отправка обработок</v8:content>
+					<v8:content>Отправить обработки</v8:content>
 				</v8:item>
 			</Title>
 			<Action>ОтправитьОбработки</Action>
