@@ -63,11 +63,12 @@ def _patches_summary():
     }
 
 
-def _latest_templates():
-    """Последняя версия каждого шаблона в каждой ноде."""
+def _latest_templates(category='shmd'):
+    """Последняя версия каждого файла в каждой ноде для категории."""
     from .models import TemplateFile
 
     rows = (TemplateFile.query
+            .filter_by(category=category)
             .order_by(TemplateFile.uploaded_at.desc(), TemplateFile.id.desc())
             .all())
 
@@ -83,14 +84,17 @@ def _latest_templates():
 
 @views.get('/')
 def portal():
-    rows = _latest_templates()
+    shmd = _latest_templates('shmd')
+    pf = _latest_templates('pf')
 
     return render_template(
         'portal.html',
         patches=_patches_summary(),
         patches_url=current_app.config.get('PATCHES_URL'),
-        actual_count=len([row for row in rows if not row.archived]),
-        archived_count=len([row for row in rows if row.archived]),
+        actual_count=len([row for row in shmd if not row.archived]),
+        archived_count=len([row for row in shmd if row.archived]),
+        pf_count=len([row for row in pf if not row.archived]),
+        pf_archived=len([row for row in pf if row.archived]),
         node_count=Node.query.count(),
     )
 
@@ -105,19 +109,30 @@ def _by_node(rows):
     return sorted(grouped.items(), key=lambda item: item[0])
 
 
-@views.get('/templates')
-def templates_page():
+def _catalog_page(category, title):
     nodes = Node.query.order_by(Node.name).all()
-    rows = _latest_templates()
+    rows = _latest_templates(category)
 
     return render_template(
         'index.html',
+        title=title,
+        category=category,
         nodes=nodes,
         actual=_by_node([row for row in rows if not row.archived]),
         archived=_by_node([row for row in rows if row.archived]),
         actual_count=len([row for row in rows if not row.archived]),
         archived_count=len([row for row in rows if row.archived]),
     )
+
+
+@views.get('/templates')
+def templates_page():
+    return _catalog_page('shmd', 'ШМД')
+
+
+@views.get('/processings')
+def processings_page():
+    return _catalog_page('pf', 'ПФ, отчёты и обработки')
 
 
 @views.get('/patches')

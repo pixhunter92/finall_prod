@@ -110,6 +110,11 @@
 			<CommandName>Form.Command.ОтправитьСейчас</CommandName>
 			<ExtendedTooltip name="ОтправитьСейчасРасширеннаяПодсказка" id="28"/>
 		</Button>
+		<Button name="ОтправитьПФ" id="27">
+			<Type>UsualButton</Type>
+			<CommandName>Form.Command.ОтправитьПФ</CommandName>
+			<ExtendedTooltip name="ОтправитьПФРасширеннаяПодсказка" id="28"/>
+		</Button>
 		<InputField name="Протокол" id="29">
 			<DataPath>Протокол</DataPath>
 			<Title>
@@ -185,6 +190,15 @@
 				</v8:item>
 			</Title>
 			<Action>ОтправитьСейчас</Action>
+		</Command>
+		<Command name="ОтправитьПФ" id="3">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Отправить ПФ и обработки</v8:content>
+				</v8:item>
+			</Title>
+			<Action>ОтправитьПФ</Action>
 		</Command>
 	</Commands>
 </Form>

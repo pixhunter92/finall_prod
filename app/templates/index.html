@@ -2,7 +2,7 @@
 
 {% block content %}
 <div class="section-head">
-  <h1>ШМД</h1>
+  <h1>{{ title }}</h1>
   {% if current_role == 'admin' %}
   <a class="node-link" href="{{ url_for('views.nodes_page') }}">Ноды</a>
   {% endif %}
@@ -27,9 +27,11 @@
   <span id="summary" class="summary"></span>
 </div>
 
+{% set actual_title = 'Актуальные шаблоны' if category == 'shmd' else 'Актуальные' %}
+{% set archived_title = 'Архивные шаблоны' if category == 'shmd' else 'Архив' %}
 {% for title, groups, css, opened, total in [
-     ('Актуальные шаблоны', actual, 'group-actual', True, actual_count),
-     ('Архивные шаблоны', archived, 'group-archived', False, archived_count)] %}
+     (actual_title, actual, 'group-actual', True, actual_count),
+     (archived_title, archived, 'group-archived', False, archived_count)] %}
 <details class="group {{ css }}" data-group="{{ 'actual' if css == 'group-actual' else 'archived' }}" {% if opened %}open{% endif %}>
   <summary>{{ title }} <span class="count">{{ total }}</span></summary>
 

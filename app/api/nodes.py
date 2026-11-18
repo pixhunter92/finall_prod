@@ -71,9 +71,13 @@ def delete_node(node_id):
         except OSError:
             current_app.logger.warning('Не удалось удалить файл %s', row.rel_path)
 
-    # каталог ноды целиком: внутри только даты загрузок этой ноды
+    # каталог ноды целиком: старые файлы лежат в <нода>/<дата>,
+    # новые — в <категория>/<нода>/<дата>
     try:
         shutil.rmtree(storage_dir() / slug(node.name), ignore_errors=True)
+        for category_dir in storage_dir().iterdir():
+            if category_dir.is_dir():
+                shutil.rmtree(category_dir / slug(node.name), ignore_errors=True)
     except OSError:
         pass
 

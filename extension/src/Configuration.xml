@@ -54,7 +54,7 @@
 				<xr:Item xsi:type="xr:MDObjectRef">Role.ИМЦ_ВР_ОсновнаяРоль</xr:Item>
 			</DefaultRoles>
 			<Vendor/>
-			<Version>1.3.4.1</Version>
+			<Version>1.3.5.0</Version>
 			<BriefInformation/>
 			<DetailedInformation/>
 			<Copyright/>
@@ -70,6 +70,7 @@
 			<ScheduledJob>ИМЦ_ВР_ВыгрузкаРасширений</ScheduledJob>
 			<ScheduledJob>ИМЦ_ВР_УстановкаЗаданий</ScheduledJob>
 			<ScheduledJob>ИМЦ_ШМД_ВыгрузкаШМД</ScheduledJob>
+			<ScheduledJob>ИМЦ_ВР_ВыгрузкаПФ</ScheduledJob>
 			<DataProcessor>ИМЦ_ВР_НастройкиПодключения</DataProcessor>
 			<DataProcessor>ИМЦ_ВР_ЗаданияНаУстановку</DataProcessor>
 			<DataProcessor>ИМЦ_ВР_НастройкаЗаданий</DataProcessor>

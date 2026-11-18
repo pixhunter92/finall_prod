@@ -13,6 +13,7 @@ from .db import db
 logger = logging.getLogger(__name__)
 
 REQUIRED_COLUMNS = [
+    ('template_files', 'category', "VARCHAR(20) NOT NULL DEFAULT 'shmd'"),
     ('template_files', 'kind', 'VARCHAR(60)'),
     ('template_files', 'comment', 'TEXT'),
     ('template_files', 'changed_at', 'VARCHAR(30)'),

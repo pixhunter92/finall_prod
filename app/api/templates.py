@@ -44,6 +44,7 @@ def list_templates():
     """
     node_id = request.args.get('node_id', type=int)
     name = (request.args.get('name') or '').strip()
+    category = (request.args.get('category') or 'shmd').strip()
     want_history = request.args.get('history') == '1'
 
     limit = request.args.get('limit', type=int) or DEFAULT_LIMIT
@@ -52,6 +53,8 @@ def list_templates():
 
     query = TemplateFile.query
 
+    if category:
+        query = query.filter_by(category=category)
     if node_id:
         query = query.filter_by(node_id=node_id)
     if name:
@@ -98,8 +101,10 @@ def missing_files():
 
     db.session.commit()
 
-    known = {row.sha256 for row in TemplateFile.query.filter_by(node_id=node.id).all()
-             if row.sha256}
+    category = (payload.get('category') or 'shmd').strip()
+
+    known = {row.sha256 for row in TemplateFile.query.filter_by(
+        node_id=node.id, category=category).all() if row.sha256}
 
     items = payload.get('files') or []
     needed, skipped = [], []
@@ -129,6 +134,8 @@ def upload_templates():
 
     if node is None:
         return jsonify({'error': 'Не указана нода', 'code': 'no_node'}), 400
+
+    category = (request.form.get('category') or 'shmd').strip()
 
     try:
         meta = json.loads(request.form.get('meta') or '[]')
@@ -170,17 +177,18 @@ def upload_templates():
         name = (item.get('name') or filename).strip()
 
         exists = TemplateFile.query.filter_by(
-            node_id=node.id, name=name, sha256=digest).first()
+            node_id=node.id, category=category, name=name, sha256=digest).first()
 
         if exists is not None:
             skipped.append(name)
             continue
 
         upload.stream.seek(0)
-        rel_path = save_file(upload, node.name, name, ext, digest, date.today())
+        rel_path = save_file(upload, node.name, name, ext, digest, date.today(), category)
 
         row = TemplateFile(
             node_id=node.id,
+            category=category,
             name=name,
             kind=(item.get('kind') or '')[:60],
             author=(item.get('author') or '')[:150],

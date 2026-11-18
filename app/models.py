@@ -39,6 +39,8 @@ class TemplateFile(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     node_id = db.Column(db.Integer, db.ForeignKey('nodes.id'), index=True, nullable=False)
 
+    # shmd — шаблоны меддокументов, pf — печатные формы, отчёты и обработки
+    category = db.Column(db.String(20), nullable=False, default='shmd', index=True)
     name = db.Column(db.String(300), nullable=False, index=True)
     kind = db.Column(db.String(60))
     author = db.Column(db.String(150))
@@ -66,6 +68,7 @@ class TemplateFile(db.Model):
             'id': self.id,
             'node_id': self.node_id,
             'node_name': self.node.name if self.node else '',
+            'category': self.category or 'shmd',
             'name': self.name,
             'kind': self.kind or '',
             'author': self.author or '',

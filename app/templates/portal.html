@@ -17,6 +17,16 @@
     <span class="home-open">Перейти в раздел →</span>
   </a>
 
+  <a class="home-card" href="{{ url_for('views.processings_page') }}">
+    <h2>ПФ, отчёты и обработки</h2>
+    <div class="stats">
+      <div class="stat"><b>{{ pf_count }}</b><span>файлов</span></div>
+      <div class="stat warn"><b>{{ pf_archived }}</b><span>в архиве</span></div>
+    </div>
+    <p class="hint">Печатные формы, отчёты и обработки из баз: актуальные версии, история, скачивание.</p>
+    <span class="home-open">Перейти в раздел →</span>
+  </a>
+
   <a class="home-card" href="{{ url_for('views.templates_page') }}">
     <h2>ШМД</h2>
     <div class="stats">

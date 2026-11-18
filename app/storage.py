@@ -30,9 +30,14 @@ def full_path(rel_path):
     return storage_dir() / rel_path
 
 
-def save_file(upload, node_name, name, ext, sha256, uploaded_on=None):
-    """Кладёт файл на диск, возвращает относительный путь."""
-    folder = storage_dir() / slug(node_name) / (uploaded_on or date.today()).isoformat()
+def save_file(upload, node_name, name, ext, sha256, uploaded_on=None, category='shmd'):
+    """Кладёт файл на диск, возвращает относительный путь.
+
+    Категория — первый уровень каталога, чтобы шаблоны ШМД и печатные
+    формы не смешивались в одной папке.
+    """
+    folder = (storage_dir() / category / slug(node_name)
+              / (uploaded_on or date.today()).isoformat())
     folder.mkdir(parents=True, exist_ok=True)
 
     filename = f'{slug(name, "template")}_{sha256[:8]}.{ext}'
