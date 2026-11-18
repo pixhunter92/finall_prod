@@ -41,7 +41,7 @@ def test_node_created_and_listed(admin):
     # нет файлов — отказ, но нода уже создана
     assert response.status_code == 400
 
-    nodes = admin.get('/api/nodes').get_json()
+    nodes = admin.get('/api/templates/nodes').get_json()
     assert [node['name'] for node in nodes] == ['База 1']
 
 
@@ -164,7 +164,7 @@ def test_delete_node_removes_files(admin, app, sample_file):
         assert path.exists()
         node_id = node.id
 
-    response = admin.delete(f'/api/nodes/{node_id}')
+    response = admin.delete(f'/api/templates/nodes/{node_id}')
     assert response.status_code == 200
     assert response.get_json()['files_removed'] == 1
     assert not path.exists()
