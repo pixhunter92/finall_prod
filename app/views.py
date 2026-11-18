@@ -11,6 +11,48 @@ from . import APP_STARTED
 views = Blueprint('views', __name__)
 
 
+@views.route('/api/<path:subpath>', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
+def proxy_patches_api(subpath):
+    """Проксирует API сервиса патчей.
+
+    Один адрес для всех разделов: всё, что портал не обслуживает сам,
+    уходит в сервис патчей. Портал владеет только /api/templates*.
+    """
+    import urllib.error
+    import urllib.request
+
+    from flask import Response
+
+    base = (current_app.config.get('PATCHES_URL') or '').rstrip('/')
+    if not base:
+        return jsonify({'error': 'Сервис патчей не настроен', 'code': 'no_patches'}), 502
+
+    target = f'{base}/api/{subpath}'
+    if request.query_string:
+        target += '?' + request.query_string.decode('utf-8', 'ignore')
+
+    data = request.get_data() or None
+    upstream = urllib.request.Request(target, data=data, method=request.method)
+
+    for header in ('Content-Type', 'Authorization', 'Accept', 'Cookie'):
+        value = request.headers.get(header)
+        if value:
+            upstream.add_header(header, value)
+
+    try:
+        with urllib.request.urlopen(upstream, timeout=30) as response:
+            body, status = response.read(), response.status
+            content_type = response.headers.get('Content-Type', 'application/json')
+    except urllib.error.HTTPError as error:
+        body, status = error.read(), error.code
+        content_type = error.headers.get('Content-Type', 'application/json')
+    except Exception as error:  # сервис недоступен
+        current_app.logger.warning('Прокси патчей недоступен: %s', error)
+        return jsonify({'error': f'Сервис патчей недоступен: {error}', 'code': 'upstream'}), 502
+
+    return Response(body, status=status, content_type=content_type)
+
+
 @views.get('/health')
 def health():
     from .db import db

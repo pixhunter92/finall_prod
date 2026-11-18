@@ -39,13 +39,13 @@ def get_or_create_node(name, node_id=None):
     return node
 
 
-@api.get('/nodes')
+@api.get('/templates/nodes')
 def list_nodes():
     nodes = Node.query.order_by(Node.name).all()
     return jsonify([node.to_dict() for node in nodes])
 
 
-@api.post('/nodes')
+@api.post('/templates/nodes')
 def create_node():
     payload = request.get_json(silent=True) or {}
     name = (payload.get('name') or '').strip()
@@ -81,7 +81,7 @@ def create_node():
     return jsonify(node.to_dict()), 201
 
 
-@api.delete('/nodes/<int:node_id>')
+@api.delete('/templates/nodes/<int:node_id>')
 def delete_node(node_id):
     """Удаляет ноду вместе с её шаблонами.
 

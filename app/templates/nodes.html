@@ -64,7 +64,7 @@ document.querySelectorAll('.delete-node').forEach((button) => {
     button.textContent = 'Удаляем…';
 
     try {
-      const response = await fetch(`/api/nodes/${row.dataset.id}`, { method: 'DELETE' });
+      const response = await fetch(`/api/templates/nodes/${row.dataset.id}`, { method: 'DELETE' });
       const body = await response.json();
 
       if (!response.ok) throw new Error(body.error || response.statusText);
