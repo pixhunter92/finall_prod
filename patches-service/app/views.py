@@ -2,7 +2,7 @@
 """HTML-страницы и healthcheck."""
 import logging
 
-from flask import Blueprint, current_app, jsonify, render_template
+from flask import Blueprint, Response, current_app, jsonify, render_template, request
 from sqlalchemy import text
 
 from .auth import current_user_role
@@ -154,3 +154,44 @@ def install_page():
 
     nodes = Node.query.order_by(Node.name).all()
     return render_template('install.html', nodes=nodes)
+
+
+@bp.route('/api/templates/<path:subpath>', methods=['GET', 'POST', 'PUT', 'DELETE'])
+def proxy_portal_templates(subpath):
+    """Проксирует API шаблонов в портал.
+
+    Шаблоны ШМД и обработки живут в отдельном сервисе, но расширение 1С
+    должно работать с любым из двух адресов: если в настройках указан
+    этот сервис, запросы к шаблонам всё равно дойдут до портала.
+    """
+    import urllib.error
+    import urllib.request
+
+    base = (current_app.config.get('PORTAL_INTERNAL_URL') or '').rstrip('/')
+    if not base:
+        return jsonify({'error': 'Адрес портала не настроен', 'code': 'no_portal'}), 502
+
+    target = f'{base}/api/templates/{subpath}'
+    if request.query_string:
+        target += '?' + request.query_string.decode('utf-8', 'ignore')
+
+    data = request.get_data() or None
+    upstream = urllib.request.Request(target, data=data, method=request.method)
+
+    for header in ('Content-Type', 'Authorization', 'Accept', 'Cookie'):
+        value = request.headers.get(header)
+        if value:
+            upstream.add_header(header, value)
+
+    try:
+        with urllib.request.urlopen(upstream, timeout=120) as response:
+            body, status = response.read(), response.status
+            content_type = response.headers.get('Content-Type', 'application/json')
+    except urllib.error.HTTPError as error:
+        body, status = error.read(), error.code
+        content_type = error.headers.get('Content-Type', 'application/json')
+    except Exception as error:
+        current_app.logger.warning('Прокси портала недоступен: %s', error)
+        return jsonify({'error': f'Сервис шаблонов недоступен: {error}', 'code': 'upstream'}), 502
+
+    return Response(body, status=status, content_type=content_type)

@@ -94,6 +94,8 @@ class Config:
 
     # адрес портала — для кнопки возврата в шапке
     PORTAL_URL = os.environ.get('PORTAL_URL', 'http://127.0.0.1:5050')
+    # внутренний адрес портала для проксирования /api/templates*
+    PORTAL_INTERNAL_URL = os.environ.get('PORTAL_INTERNAL_URL') or PORTAL_URL
     PATCH_MAX_BYTES = _env_int('PATCH_MAX_BYTES', 64 * 1024 * 1024)
     PATCH_ALLOWED_EXT = {'cfe', 'cfu', 'epf', 'erf', 'zip'}
 
