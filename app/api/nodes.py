@@ -10,15 +10,32 @@ from ..storage import full_path, slug, storage_dir
 from . import api
 
 
-def get_or_create_node(name):
+def get_or_create_node(name, node_id=None):
+    """Возвращает ноду по имени, создавая её при необходимости.
+
+    node_id передаётся сервисом патчей: тогда у ноды на портале тот же
+    идентификатор, что и в остальных разделах сайта.
+    """
     name = (name or '').strip()
     if not name:
         return None
+
     node = Node.query.filter_by(name=name).first()
-    if node is None:
+
+    if node is not None:
+        # идентификатор мог быть создан раньше без привязки — выравниваем
+        if node_id and node.id != node_id and db.session.get(Node, node_id) is None:
+            node.id = node_id
+            db.session.flush()
+        return node
+
+    if node_id and db.session.get(Node, node_id) is None:
+        node = Node(id=node_id, name=name)
+    else:
         node = Node(name=name)
-        db.session.add(node)
-        db.session.flush()
+
+    db.session.add(node)
+    db.session.flush()
     return node
 
 
@@ -39,7 +56,25 @@ def create_node():
     if Node.query.filter_by(name=name).first():
         return jsonify({'error': 'Такая нода уже есть', 'code': 'exists'}), 409
 
-    node = Node(name=name, description=(payload.get('description') or '').strip())
+    explicit_id = payload.get('id')
+    if explicit_id is not None:
+        try:
+            explicit_id = int(explicit_id)
+        except (TypeError, ValueError):
+            return jsonify({'error': 'Идентификатор должен быть числом', 'code': 'bad_id'}), 400
+
+        занят = db.session.get(Node, explicit_id)
+        if занят is not None:
+            return jsonify({
+                'error': f'Идентификатор {explicit_id} занят нодой «{занят.name}»',
+                'code': 'id_taken',
+            }), 409
+
+        node = Node(id=explicit_id, name=name,
+                    description=(payload.get('description') or '').strip())
+    else:
+        node = Node(name=name, description=(payload.get('description') or '').strip())
+
     db.session.add(node)
     db.session.commit()
 

@@ -94,7 +94,10 @@ def template_history(file_id):
 def missing_files():
     """Предварительная проверка: какие файлы надо отправлять."""
     payload = request.get_json(silent=True) or {}
-    node = get_or_create_node(payload.get('node'))
+    raw_node_id = str(payload.get('node_id') or '').strip()
+    node_id = int(raw_node_id) if raw_node_id.isdigit() else None
+
+    node = get_or_create_node(payload.get('node'), node_id)
 
     if node is None:
         return jsonify({'error': 'Не указана нода', 'code': 'no_node'}), 400
@@ -130,7 +133,10 @@ def missing_files():
 @api.post('/templates')
 def upload_templates():
     """Загрузка пачкой: поле node, поле meta (JSON) и файлы в files."""
-    node = get_or_create_node(request.form.get('node'))
+    raw_node_id = (request.form.get('node_id') or '').strip()
+    node_id = int(raw_node_id) if raw_node_id.isdigit() else None
+
+    node = get_or_create_node(request.form.get('node'), node_id)
 
     if node is None:
         return jsonify({'error': 'Не указана нода', 'code': 'no_node'}), 400
