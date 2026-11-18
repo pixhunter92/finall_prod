@@ -16,10 +16,10 @@
 			<Synonym>
 				<v8:item>
 					<v8:lang>ru</v8:lang>
-					<v8:content>ИМЦ: Задания на установку расширений</v8:content>
+					<v8:content>Входящие задания</v8:content>
 				</v8:item>
 			</Synonym>
-			<Comment>Задания, отправленные с сайта: список и установка</Comment>
+			<Comment>Задания с сайта: установка и удаление расширений</Comment>
 			<UseStandardCommands>true</UseStandardCommands>
 			<DefaultForm>DataProcessor.ИМЦ_ВР_ЗаданияНаУстановку.Form.Форма</DefaultForm>
 			<AuxiliaryForm/>

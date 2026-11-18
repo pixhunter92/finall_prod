@@ -54,7 +54,7 @@
 				<xr:Item xsi:type="xr:MDObjectRef">Role.ИМЦ_ВР_ОсновнаяРоль</xr:Item>
 			</DefaultRoles>
 			<Vendor/>
-			<Version>1.3.4.0</Version>
+			<Version>1.3.4.1</Version>
 			<BriefInformation/>
 			<DetailedInformation/>
 			<Copyright/>
