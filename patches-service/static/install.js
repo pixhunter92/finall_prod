@@ -56,7 +56,8 @@
         return '<tr>' +
             '<td class="muted small">' + esc(task.created_at) + '<br>' + esc(task.created_by) + '</td>' +
             '<td><span class="badge bg-secondary">' + esc(task.node_name) + '</span></td>' +
-            '<td class="mono small">' + esc(task.extension_name) + '</td>' +
+            '<td class="mono small">' + (task.kind === 'delete' ? '🗑 ' : '') +
+                esc(task.extension_name) + '</td>' +
             '<td class="mono small">' + version + '</td>' +
             '<td><span class="badge ' + status[1] + '">' + status[0] + '</span>' + message + '</td>' +
             '<td class="small">' + file + '</td>' +
@@ -161,11 +162,64 @@
         });
     };
 
-    window.toggleAllNodes = function (button) {
-        var boxes = document.querySelectorAll('.install-node');
+    window.toggleAllNodes = function (button, selector) {
+        var boxes = document.querySelectorAll(selector || '.install-node');
         var allChecked = Array.prototype.every.call(boxes, function (box) { return box.checked; });
         Array.prototype.forEach.call(boxes, function (box) { box.checked = !allChecked; });
         button.textContent = allChecked ? 'Выбрать все' : 'Снять все';
+    };
+
+    window.createDeleteTask = function () {
+        var name = document.getElementById('deleteName').value.trim();
+        var hint = document.getElementById('deleteHint');
+
+        if (!name) {
+            notify('Укажите имя расширения', 'danger');
+            return;
+        }
+
+        var nodeIds = Array.prototype.map.call(
+            document.querySelectorAll('.delete-node:checked'),
+            function (box) { return Number(box.value); }
+        );
+
+        if (!nodeIds.length) {
+            notify('Отметьте хотя бы одну ноду', 'danger');
+            return;
+        }
+
+        var button = document.getElementById('createDeleteBtn');
+        button.disabled = true;
+        hint.textContent = 'Отправляем…';
+
+        fetch('/api/tasks/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                extension_name: name,
+                version: document.getElementById('deleteVersion').value.trim(),
+                node_ids: nodeIds,
+            }),
+        })
+            .then(function (res) {
+                return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+            })
+            .then(function (result) {
+                if (!result.ok) throw new Error(result.body.error || 'не удалось создать задание');
+
+                hint.textContent = 'Заданий создано: ' + result.body.created +
+                    (result.body.skipped ? ', уже ждали: ' + result.body.skipped : '');
+                notify('Задание на удаление отправлено', 'success');
+                document.getElementById('deleteName').value = '';
+                loadTasks();
+            })
+            .catch(function (error) {
+                hint.textContent = '';
+                notify('Ошибка: ' + error.message, 'danger');
+            })
+            .then(function () {
+                button.disabled = false;
+            });
     };
 
     window.createTask = function () {

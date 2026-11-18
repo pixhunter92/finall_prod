@@ -24,6 +24,8 @@ logger = logging.getLogger(__name__)
 
 # (таблица, колонка, DDL для добавления)
 REQUIRED_COLUMNS = [
+    ('install_tasks', 'kind',
+     "ALTER TABLE install_tasks ADD COLUMN kind VARCHAR(20) NOT NULL DEFAULT 'install'"),
     ('nodes', 'is_active', 'ALTER TABLE nodes ADD COLUMN is_active BOOLEAN DEFAULT 1'),
     ('nodes', 'created_at', 'ALTER TABLE nodes ADD COLUMN created_at DATETIME'),
     ('upload_sessions', 'created_at', 'ALTER TABLE upload_sessions ADD COLUMN created_at DATETIME'),

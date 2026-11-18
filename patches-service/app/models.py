@@ -330,6 +330,8 @@ class InstallTask(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     node_id = db.Column(db.Integer, db.ForeignKey('nodes.id'), nullable=False, index=True)
+    # install — поставить расширение, delete — удалить его с ноды
+    kind = db.Column(db.String(20), nullable=False, default='install', index=True)
     patch_file_id = db.Column(db.Integer, db.ForeignKey('patch_files.id'), nullable=True)
     extension_name = db.Column(db.String(200), nullable=False)
     version = db.Column(db.String(50))
@@ -350,6 +352,7 @@ class InstallTask(db.Model):
             'id': self.id,
             'node_id': self.node_id,
             'node_name': self.node.name if self.node else '',
+            'kind': self.kind or 'install',
             'extension_name': self.extension_name,
             'version': self.version or '',
             'status': self.status,

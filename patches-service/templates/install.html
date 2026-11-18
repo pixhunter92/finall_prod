@@ -52,6 +52,45 @@
         </div>
     </div>
 
+    <div class="card mb-3">
+        <div class="card-body">
+            <h6 class="mb-3">Удалить расширение с ноды</h6>
+            <div class="row g-2 align-items-end mb-3">
+                <div class="col-md-4">
+                    <label class="form-label small" for="deleteName">Имя расширения</label>
+                    <input class="form-control form-control-sm" id="deleteName"
+                           placeholder="например ИМЦ_ВыгрузкаРасширений">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small" for="deleteVersion">Версия</label>
+                    <input class="form-control form-control-sm" id="deleteVersion" placeholder="для справки">
+                </div>
+            </div>
+
+            <label class="form-label small">Ноды</label>
+            <div class="node-picker mb-3">
+                {% for node in nodes %}
+                    <label class="node-chip">
+                        <input type="checkbox" class="delete-node" value="{{ node.id }}">
+                        <span>{{ node.name }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-danger btn-sm" id="createDeleteBtn"
+                        onclick="createDeleteTask()">Удалить с нод</button>
+                <button class="btn btn-outline-secondary btn-sm"
+                        onclick="toggleAllNodes(this, '.delete-node')">Выбрать все</button>
+                <span class="muted small align-self-center" id="deleteHint"></span>
+            </div>
+            <p class="muted small mb-0 mt-2">
+                Удаляет расширение из базы по имени. Если такого расширения на ноде нет,
+                задание закроется с пометкой «не найдено».
+            </p>
+        </div>
+    </div>
+
     <div class="card">
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-2">

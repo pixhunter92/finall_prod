@@ -48,6 +48,77 @@ def list_tasks():
     return jsonify([row.to_dict() for row in rows])
 
 
+@bp.post('/delete')
+@admin_required
+def create_delete_tasks():
+    """Задание на удаление расширения с нод.
+
+    Файл не нужен: расширение ищется на ноде по имени.
+    """
+    payload = request.get_json(silent=True) or request.form
+
+    name = (payload.get('extension_name') or '').strip()
+    if not name:
+        return jsonify({'error': 'Укажите имя расширения', 'code': 'validation_error'}), 400
+
+    version = (payload.get('version') or '').strip() or None
+
+    raw_ids = payload.getlist('node_ids') if hasattr(payload, 'getlist') else payload.get('node_ids')
+    if isinstance(raw_ids, str):
+        raw_ids = [chunk.strip() for chunk in raw_ids.split(',')]
+
+    node_ids = []
+    for value in raw_ids or []:
+        value = str(value).strip()
+        if value.isdigit():
+            node_ids.append(int(value))
+
+    if not node_ids:
+        return jsonify({'error': 'Отметьте хотя бы одну ноду', 'code': 'validation_error'}), 400
+
+    nodes = Node.query.filter(Node.id.in_(node_ids)).all()
+    if not nodes:
+        return jsonify({'error': 'Ноды не найдены', 'code': 'not_found'}), 404
+
+    author = current_user_name()
+    created, skipped = [], []
+
+    for node in nodes:
+        duplicate = InstallTask.query.filter_by(
+            node_id=node.id, kind='delete', extension_name=name, status='pending').first()
+
+        if duplicate:
+            skipped.append(node.name)
+            continue
+
+        task = InstallTask(
+            node_id=node.id,
+            kind='delete',
+            extension_name=name,
+            version=version,
+            status='pending',
+            created_by=author,
+        )
+        db.session.add(task)
+        created.append(task)
+
+    db.session.commit()
+
+    log_action('task.create', 'task', created[0].id if created else nodes[0].id, {
+        'kind': 'delete',
+        'extension': name,
+        'nodes': [node.name for node in nodes],
+    })
+
+    return jsonify({
+        'success': True,
+        'created': len(created),
+        'skipped': len(skipped),
+        'skipped_nodes': skipped,
+        'data': [task.to_dict() for task in created],
+    })
+
+
 @bp.post('')
 @admin_required
 def create_tasks():
@@ -117,6 +188,7 @@ def create_tasks():
         # после flush, и patch_file_id остался бы пустым
         task = InstallTask(
             node_id=node.id,
+            kind='install',
             patch_file=record,
             extension_name=name,
             version=version,
