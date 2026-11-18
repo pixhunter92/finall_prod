@@ -156,8 +156,9 @@ def install_page():
     return render_template('install.html', nodes=nodes)
 
 
+@bp.route('/api/templates', methods=['GET', 'POST', 'PUT', 'DELETE'], defaults={'subpath': ''})
 @bp.route('/api/templates/<path:subpath>', methods=['GET', 'POST', 'PUT', 'DELETE'])
-def proxy_portal_templates(subpath):
+def proxy_portal_templates(subpath=''):
     """Проксирует API шаблонов в портал.
 
     Шаблоны ШМД и обработки живут в отдельном сервисе, но расширение 1С
@@ -171,7 +172,8 @@ def proxy_portal_templates(subpath):
     if not base:
         return jsonify({'error': 'Адрес портала не настроен', 'code': 'no_portal'}), 502
 
-    target = f'{base}/api/templates/{subpath}'
+    tail = f'/{subpath}' if subpath else ''
+    target = f'{base}/api/templates{tail}'
     if request.query_string:
         target += '?' + request.query_string.decode('utf-8', 'ignore')
 
