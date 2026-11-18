@@ -168,7 +168,13 @@ def nodes_page():
             'last': last.uploaded_at.strftime('%d.%m.%Y %H:%M') if last and last.uploaded_at else '—',
         })
 
-    return render_template('nodes.html', nodes=rows, can_delete=current_user_role() == 'admin')
+    origin = request.args.get('from', 'shmd')
+    back_url = (url_for('views.processings_page') if origin == 'pf'
+                else url_for('views.templates_page'))
+
+    return render_template('nodes.html', nodes=rows,
+                           can_delete=current_user_role() == 'admin',
+                           back_url=back_url)
 
 
 @views.route('/login', methods=['GET', 'POST'])
