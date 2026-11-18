@@ -5,6 +5,7 @@
     var STATUS_LABELS = {
         pending: ['Ожидает', 'bg-warning text-dark'],
         installed: ['Установлено', 'bg-success'],
+        deleted: ['Удалено', 'bg-success'],
         failed: ['Ошибка', 'bg-danger'],
     };
 

@@ -243,8 +243,16 @@ def report_result(task_id):
 
     data = request.get_json(silent=True) or {}
     status = (data.get('status') or 'installed').strip().lower()
-    if status not in ('installed', 'failed'):
-        return jsonify({'error': 'Статус должен быть installed или failed', 'code': 'validation_error'}), 400
+    if status not in ('installed', 'deleted', 'failed'):
+        return jsonify({
+            'error': 'Статус должен быть installed, deleted или failed',
+            'code': 'validation_error',
+        }), 400
+
+    # старые версии расширения отчитывались об удалении как installed —
+    # приводим к deleted, чтобы в списке не было «Установлено» после удаления
+    if status == 'installed' and task.kind == 'delete':
+        status = 'deleted'
 
     task.status = status
     task.message = (data.get('message') or '').strip()[:2000] or None
