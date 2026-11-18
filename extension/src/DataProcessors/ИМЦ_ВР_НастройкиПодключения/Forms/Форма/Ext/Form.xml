@@ -110,6 +110,16 @@
 			<CommandName>Form.Command.ОтправитьСейчас</CommandName>
 			<ExtendedTooltip name="ОтправитьСейчасРасширеннаяПодсказка" id="28"/>
 		</Button>
+		<Button name="ОтправитьШМД" id="27">
+			<Type>UsualButton</Type>
+			<CommandName>Form.Command.ОтправитьШМД</CommandName>
+			<ExtendedTooltip name="ОтправитьШМДРасширеннаяПодсказка" id="28"/>
+		</Button>
+		<Button name="ОтправитьОбработки" id="27">
+			<Type>UsualButton</Type>
+			<CommandName>Form.Command.ОтправитьОбработки</CommandName>
+			<ExtendedTooltip name="ОтправитьОбработкиРасширеннаяПодсказка" id="28"/>
+		</Button>
 		<InputField name="Протокол" id="29">
 			<DataPath>Протокол</DataPath>
 			<Title>
@@ -181,10 +191,28 @@
 			<Title>
 				<v8:item>
 					<v8:lang>ru</v8:lang>
-					<v8:content>Отправить сейчас</v8:content>
+					<v8:content>Отправка расширений</v8:content>
 				</v8:item>
 			</Title>
 			<Action>ОтправитьСейчас</Action>
+		</Command>
+		<Command name="ОтправитьШМД" id="3">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Отправка ШМД</v8:content>
+				</v8:item>
+			</Title>
+			<Action>ОтправитьШМД</Action>
+		</Command>
+		<Command name="ОтправитьОбработки" id="3">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Отправка обработок</v8:content>
+				</v8:item>
+			</Title>
+			<Action>ОтправитьОбработки</Action>
 		</Command>
 	</Commands>
 </Form>
