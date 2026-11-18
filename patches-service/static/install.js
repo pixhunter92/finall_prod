@@ -88,11 +88,13 @@
 
     function groupTotals(group) {
         var installed = 0;
+        var deleted = 0;
         var failed = 0;
         var pending = 0;
 
         group.items.forEach(function (task) {
             if (task.status === 'installed') installed += 1;
+            else if (task.status === 'deleted') deleted += 1;
             else if (task.status === 'failed') failed += 1;
             else pending += 1;
         });
@@ -101,6 +103,7 @@
         var parts = [count + ' ' + plural(count, 'задание', 'задания', 'заданий')];
 
         if (installed) parts.push('установлено: ' + installed);
+        if (deleted) parts.push('удалено: ' + deleted);
         if (failed) parts.push('ошибок: ' + failed);
         if (pending) parts.push('ждут: ' + pending);
 
