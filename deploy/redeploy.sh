@@ -12,6 +12,7 @@ SRC="$(cd "$(dirname "$0")/.." && pwd)"
 DST="${DEPLOY_DIR:-$HOME/srv/shmd-templates}"
 LABEL="ru.shmd-templates.app"
 PORT="${PORT:-5050}"
+LOG="${LOG:-/tmp/shmd-templates.log}"
 
 echo "1/4 Копирование в $DST ..."
 mkdir -p "$DST/instance"
@@ -57,7 +58,7 @@ load_agent() {
 if ! load_agent; then
 	echo "Не удалось загрузить агент $LABEL. Запустите вручную:" >&2
 	echo "  launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/$LABEL.plist" >&2
-	echo "Лог: /tmp/$LABEL.log" >&2
+	echo "Лог: $LOG" >&2
 	exit 1
 fi
 
@@ -79,5 +80,5 @@ for _ in $(seq 1 60); do
 	sleep 1
 done
 
-echo "Сервис не ответил за 60 секунд. Смотрите /tmp/$LABEL.log" >&2
+echo "Сервис не ответил за 60 секунд. Смотрите $LOG" >&2
 exit 1

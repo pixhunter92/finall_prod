@@ -23,6 +23,10 @@ def proxy_patches_api(subpath):
 
     from flask import Response
 
+    # шаблоны обслуживает сам портал; если сюда дошли — маршрута нет
+    if subpath == 'templates' or subpath.startswith('templates/'):
+        return jsonify({'error': 'Не найдено', 'code': 'not_found'}), 404
+
     base = (current_app.config.get('PATCHES_URL') or '').rstrip('/')
     if not base:
         return jsonify({'error': 'Сервис патчей не настроен', 'code': 'no_patches'}), 502
@@ -38,6 +42,8 @@ def proxy_patches_api(subpath):
         value = request.headers.get(header)
         if value:
             upstream.add_header(header, value)
+
+    upstream.add_header('X-Proxy-Hop', 'portal')
 
     try:
         with urllib.request.urlopen(upstream, timeout=30) as response:

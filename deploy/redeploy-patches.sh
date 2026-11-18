@@ -9,6 +9,7 @@ SRC="$(cd "$(dirname "$0")/.." && pwd)/patches-service"
 DST="${PATCHES_DEPLOY_DIR:-$HOME/srv/patches-service}"
 LABEL="ru.patches-service.app"
 PORT="${PORT:-5051}"
+LOG="${LOG:-/tmp/patches-service.log}"
 
 echo "1/4 Копирование в $DST ..."
 mkdir -p "$DST"
@@ -52,7 +53,7 @@ load_agent() {
 if ! load_agent; then
 	echo "Не удалось загрузить агент $LABEL. Запустите вручную:" >&2
 	echo "  launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/$LABEL.plist" >&2
-	echo "Лог: /tmp/$LABEL.log" >&2
+	echo "Лог: $LOG" >&2
 	exit 1
 fi
 
@@ -74,5 +75,5 @@ for _ in $(seq 1 60); do
 	sleep 1
 done
 
-echo "Сервис не ответил за 60 секунд. Смотрите /tmp/$LABEL.log" >&2
+echo "Сервис не ответил за 60 секунд. Смотрите $LOG" >&2
 exit 1

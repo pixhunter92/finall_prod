@@ -168,6 +168,10 @@ def proxy_portal_templates(subpath=''):
     import urllib.error
     import urllib.request
 
+    # защита от цикла: портал помечает свои запросы, обратно не проксируем
+    if request.headers.get('X-Proxy-Hop') == 'portal':
+        return jsonify({'error': 'Не найдено', 'code': 'not_found'}), 404
+
     base = (current_app.config.get('PORTAL_INTERNAL_URL') or '').rstrip('/')
     if not base:
         return jsonify({'error': 'Адрес портала не настроен', 'code': 'no_portal'}), 502
@@ -184,6 +188,8 @@ def proxy_portal_templates(subpath=''):
         value = request.headers.get(header)
         if value:
             upstream.add_header(header, value)
+
+    upstream.add_header('X-Proxy-Hop', 'patches')
 
     try:
         with urllib.request.urlopen(upstream, timeout=120) as response:
