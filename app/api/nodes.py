@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Ноды — информационные базы, с которых приходят шаблоны."""
 import shutil
+from datetime import datetime
+from pathlib import Path
 
 from flask import current_app, jsonify, request, abort
 
@@ -8,6 +10,46 @@ from ..db import db
 from ..models import Node, TemplateFile
 from ..storage import full_path, slug, storage_dir
 from . import api
+
+
+def snapshot_database(reason='node-delete'):
+    """Снимок базы перед опасной операцией.
+
+    Удаление ноды уносит все её файлы, откатить это можно только из
+    копии. Снимки хранятся отдельно и ротируются.
+    """
+    import sqlite3
+
+    instance = current_app.instance_path or str(storage_dir().parent)
+    snapshots = Path(instance) / 'snapshots'
+    snapshots.mkdir(parents=True, exist_ok=True)
+
+    source = current_app.config['SQLALCHEMY_DATABASE_URI'].replace('sqlite:///', '')
+
+    stamp = datetime.utcnow().strftime('%Y%m%d_%H%M%S')
+    target = snapshots / f'shmd_{reason}_{stamp}.db'
+
+    try:
+        source_db = sqlite3.connect(source)
+        target_db = sqlite3.connect(str(target))
+        try:
+            source_db.backup(target_db)
+        finally:
+            target_db.close()
+            source_db.close()
+    except Exception as error:
+        current_app.logger.warning('Снимок базы не сделан: %s', error)
+        return None
+
+    # держим последние 20 снимков
+    for old in sorted(snapshots.glob('shmd_*.db'))[:-20]:
+        try:
+            old.unlink()
+        except OSError:
+            pass
+
+    current_app.logger.info('Снимок базы: %s', target.name)
+    return target
 
 
 def get_or_create_node(name, node_id=None):
@@ -91,6 +133,8 @@ def delete_node(node_id):
     node = db.session.get(Node, node_id)
     if node is None:
         abort(404)
+
+    snapshot_database('node_delete')
 
     rows = TemplateFile.query.filter_by(node_id=node.id).all()
     files_removed = 0

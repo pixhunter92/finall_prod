@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>ru.patches-service.app</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/sh</string>
+		<string>-c</string>
+		<string>set -a; . /Users/pixelhunter/srv/patches-service/.env; set +a; exec /Users/pixelhunter/srv/patches-service/.venv/bin/gunicorn --bind 127.0.0.1:5051 --workers 2 --timeout 120 --access-logfile - --error-logfile - wsgi:application</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/Users/pixelhunter/srv/patches-service</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PYTHONDONTWRITEBYTECODE</key>
+		<string>1</string>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>/tmp/patches-service.log</string>
+	<key>StandardErrorPath</key>
+	<string>/tmp/patches-service.log</string>
+	<key>ProcessType</key>
+	<string>Background</string>
+</dict>
+</plist>

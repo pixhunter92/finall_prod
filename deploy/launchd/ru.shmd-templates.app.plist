@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>ru.shmd-templates.app</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/sh</string>
+		<string>-c</string>
+		<string>set -a; . /Users/pixelhunter/srv/shmd-templates/.env; set +a; exec /Users/pixelhunter/srv/shmd-templates/.venv/bin/gunicorn --bind 127.0.0.1:5050 --workers 2 --timeout 120 --access-logfile - --error-logfile - wsgi:application</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/Users/pixelhunter/srv/shmd-templates</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PYTHONDONTWRITEBYTECODE</key>
+		<string>1</string>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>/tmp/shmd-templates.log</string>
+	<key>StandardErrorPath</key>
+	<string>/tmp/shmd-templates.log</string>
+	<key>ProcessType</key>
+	<string>Background</string>
+</dict>
+</plist>
