@@ -13,6 +13,8 @@ import json
 import logging
 import os
 
+from io import BytesIO
+
 from flask import Blueprint, current_app, jsonify, request
 
 from ..audit import log_action
@@ -43,11 +45,49 @@ def _match_extension(filename, items):
     return None, None
 
 
+def _payload_stream():
+    """Возвращает поток с JSON выгрузки из любого разумного места.
+
+    1С присылает его полем file в multipart. Но клиент может положить
+    данные и в другое поле или прислать тело целиком — принимаем все
+    варианты, чтобы выгрузка не падала из-за имени поля.
+    """
+    upload = request.files.get('file')
+    if upload is not None:
+        return upload
+
+    for key in request.files:
+        return request.files[key]
+
+    for key in request.form:
+        value = request.form[key]
+        if value and value.strip().startswith('{'):
+            return BytesIO(value.encode('utf-8'))
+
+    raw = request.get_data(cache=True)
+    if raw and raw.lstrip().startswith(b'{'):
+        return BytesIO(raw)
+
+    return None
+
+
 @bp.post('')
 def import_data():
-    upload = request.files.get('file')
-    if not upload:
-        return jsonify({'error': 'Нет файла', 'code': 'validation_error'}), 400
+    upload = _payload_stream()
+
+    if upload is None:
+        details = {
+            'content_type': request.content_type,
+            'content_length': request.content_length,
+            'files': list(request.files.keys()),
+            'form': list(request.form.keys()),
+        }
+        current_app.logger.warning('Импорт без данных: %s', details)
+        return jsonify({
+            'error': 'Нет файла',
+            'code': 'validation_error',
+            'details': details,
+        }), 400
 
     node_id = request.form.get('node_id')
     if not node_id:
