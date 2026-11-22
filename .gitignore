@@ -14,3 +14,15 @@ extension/dist/
 
 .DS_Store
 .env
+
+# 1c-rules project parameters
+.dev.env
+
+# инструментальные файлы агента: правила, состояние, спецификации
+.ai-agent/
+.ai-rules.json
+AGENTS.md
+LLM-RULES.md
+USER-RULES.md
+memory.md
+openspec/
