@@ -104,6 +104,7 @@ PLATFORM_PATH=/opt/1cv8/8.3.27.2342 ./build.sh
 ## Развёртывание
 
 ```bash
+sh deploy/install-agents.sh    # один раз: агенты launchd
 sh deploy/redeploy.sh          # портал, 5050
 sh deploy/redeploy-patches.sh  # патчи, 5051
 sh deploy/backup.sh            # бэкап базы и файлов (по расписанию в 03:45)
