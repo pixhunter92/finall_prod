@@ -131,7 +131,7 @@ python -m pytest tests -q                               # тесты порта�
 ## 8. Расширение 1С
 
 Исходники — в `extension/`, собранный файл — `artifacts/`,
-версия **1.5.1.0**.
+версия **1.5.1.1**.
 
 ```bash
 cd extension
